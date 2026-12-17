@@ -33,3 +33,63 @@ games with parsing errors, variants, or custom starting positions.
 
 Two games are only enough to test the pipeline. A real training set needs many
 more games, with whole games held out for validation.
+
+## Small masters sample
+
+`data/masters_sample.pgn` is a small sample fetched from the Lichess masters
+opening explorer. Both players had ratings of at least 2700 according to the
+explorer's listing. The explorer's top games are not a representative or
+diverse training set, and may include fast time controls. Two games overlap
+with `data/games.pgn`; deduplicate before combining them.
+
+Inspect it with:
+
+```sh
+python read_games.py data/masters_sample.pgn --examples 2
+```
+
+To fetch a fresh small sample without overwriting existing files:
+
+```sh
+python fetch_masters.py --output data/new_sample.pgn
+```
+
+This requests at most 15 top games from the initial position; it is not a
+bulk-download pipeline. Source: https://explorer.lichess.ovh/masters
+
+## Winner-only GM training data
+
+The current prepared sample comes from the
+[January 2025 Lichess broadcast archive](https://database.lichess.org/broadcast/lichess_db_broadcast_2025-01.pgn.zst)
+(Lichess database exports are CC0). This is a small sample, not a full training
+corpus. Records are accepted only when both title tags are `GM`, the result is
+decisive, the game is standard chess from the normal starting position, and
+the PGN parses successfully. Games with identical full move sequences are
+deduplicated, then whole games are shuffled with seed 42 and split 90/10.
+The source may contain games with varying time controls and player strengths;
+the title tags are taken from the source, not independently verified.
+
+To reproduce (requires the `zstd` command):
+
+```sh
+curl -fL https://database.lichess.org/broadcast/lichess_db_broadcast_2025-01.pgn.zst -o /tmp/ludus-broadcast-2025-01.pgn.zst
+zstd -dc /tmp/ludus-broadcast-2025-01.pgn.zst | python prepare_data.py --output data/prepared --source https://database.lichess.org/broadcast/lichess_db_broadcast_2025-01.pgn.zst
+python -m unittest -v
+```
+
+Use a new output directory for another run; the script refuses to overwrite.
+`train.jsonl`, `validation.jsonl`, and `stats.json` are generated locally and
+ignored by Git. Every JSONL record contains a complete game's `input_ids` and
+shifted `targets`. The losing player's moves remain in the input history but
+their target positions are set to `-100`, as is the end marker. PyTorch cross
+entropy can ignore `-100`, so only the winner's moves contribute to the loss.
+The `collate` function pads batches and provides an attention mask; a future
+model must apply the padding and causal masks and use the ignored targets.
+
+`tokenizer.py` defines a fixed vocabulary (all distinct square pairs, standard
+promotion moves, and special tokens). Some tokens do not represent possible
+chess moves; legal move filtering is a separate concern. `<EOS>` marks game
+boundaries in the full token sequence but is not supervised because it is not
+a winner's move. Winner-only imitation does not mean every winner move was
+strong, and the result of games ending by resignation or on time is not
+necessarily determined by the last move.
