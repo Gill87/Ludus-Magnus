@@ -93,3 +93,34 @@ boundaries in the full token sequence but is not supervised because it is not
 a winner's move. Winner-only imitation does not mean every winner move was
 strong, and the result of games ending by resignation or on time is not
 necessarily determined by the last move.
+
+## One-head transformer and training
+
+`model.py` implements a decoder-only transformer. Each block contains one
+causally masked attention head, a feed-forward network, layer normalization,
+and residual connections. `train.py` loads prepared games, pads batches,
+computes cross-entropy only on winner moves, backpropagates, and uses AdamW.
+
+Install or update dependencies, then run the tests:
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest -v
+```
+
+For a short training smoke test on the combined 2024–2025 dataset:
+
+```sh
+python train.py --data data/prepared_2024_2025 --max-steps 2 --output checkpoints/test.pt
+```
+
+The command evaluates the full validation set even when `--max-steps` is
+small. To train for one complete epoch, omit `--max-steps` and select a new
+checkpoint path. Device selection is automatic: Apple MPS if available,
+otherwise CPU; override with `--device cpu` or `--device mps`. No checkpoint
+is overwritten. Checkpoints are ignored by Git.
+
+The context limit defaults to 512 tokens. Longer games are skipped and counted,
+not silently truncated. Validation loss is averaged over winner-move targets.
+EOS and the losing side's moves do not contribute to loss. The model is a
+baseline, not yet a playable chess engine; it does not guarantee legal moves.
