@@ -10,7 +10,7 @@ import chess
 import torch
 
 from model import ChessTransformer
-from tokenizer import BOS, TOKEN_TO_ID, VOCAB, encode
+from tokenizer import BOS, VOCAB, encode
 
 ROOT = Path(__file__).resolve().parent
 
@@ -72,14 +72,13 @@ def predict(model, moves, board):
     logits = model(torch.tensor([ids], dtype=torch.long))[0, -1]
     probabilities = torch.softmax(logits, dim=-1)
     values, indices = probabilities.topk(5)
+    legal = {move.uci() for move in board.legal_moves}
     raw = [
         {"move": VOCAB[i], "probability": float(p),
-         "legal": VOCAB[i] in {move.uci() for move in board.legal_moves}}
+         "legal": VOCAB[i] in legal}
         for p, i in zip(values.tolist(), indices.tolist())
     ]
-    legal = [move.uci() for move in board.legal_moves]
-    selected = max(legal, key=lambda move: logits[TOKEN_TO_ID[move]].item())
-    return {"move": selected, "raw": raw}
+    return {"move": raw[0]["move"], "legal": raw[0]["legal"], "raw": raw}
 
 
 def handler_for(model):

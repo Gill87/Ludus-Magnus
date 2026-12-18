@@ -65,13 +65,13 @@
     <div class="insights">
       <h2>Model's raw predictions</h2>
       <div id="predictions" class="muted">Play a move to see what the model predicts.</div>
-      <p class="footnote">Raw predictions may be illegal. The model plays its highest-scoring legal move; the rules are supplied by python-chess. Percentages are unfiltered probabilities across the whole vocabulary.</p>
+      <p class="footnote">The model plays its highest-scoring prediction with no legal-move filter. If it is illegal, the game stops. Percentages are probabilities across the whole vocabulary.</p>
     </div>
   </aside>
 </main>
 <script>
 const glyphs = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-let moves = [], state = null, selected = null, busy = false, generation = 0;
+let moves = [], state = null, selected = null, busy = false, generation = 0, illegalPrediction = null;
 const boardElement = document.querySelector('#board');
 const statusElement = document.querySelector('#status');
 async function request(path, history) {
@@ -115,12 +115,12 @@ function render() {
     row.firstChild.className = 'move-number'; list.append(row);
   }
   list.scrollTop = list.scrollHeight;
-  statusElement.textContent = state.game_over ? `Game over · ${state.result}` : busy ? 'Ludus Magnus is thinking…' : state.check ? 'Check! Your move.' : 'Your move · play as white';
+  statusElement.textContent = illegalPrediction ? `Game stopped · model predicted illegal move ${illegalPrediction}` : state.game_over ? `Game over · ${state.result}` : busy ? 'Ludus Magnus is thinking…' : state.check ? 'Check! Your move.' : 'Your move · play as white';
   document.querySelector('#undo').disabled = busy || !moves.length;
 }
 async function refresh() { state = await request('/api/board', moves); render(); }
 async function selectSquare(square) {
-  if (busy || state.game_over || state.turn !== 'white') return;
+  if (busy || illegalPrediction || state.game_over || state.turn !== 'white') return;
   const choices = selected ? state.legal_moves.filter(m => m.slice(0,2) === selected && m.slice(2,4) === square) : [];
   if (choices.length) {
     let chosen = choices[0];
@@ -147,6 +147,10 @@ async function selectSquare(square) {
           info.textContent = `${(item.probability*100).toFixed(1)}% · ${item.legal ? 'legal' : 'illegal'}`;
           row.append(label, info); display.append(row);
         }
+        if (!prediction.legal) {
+          illegalPrediction = prediction.move;
+          busy = false; render(); return;
+        }
         moves.push(prediction.move);
         state = await request('/api/board', moves);
         if (current !== generation) return;
@@ -159,13 +163,13 @@ async function selectSquare(square) {
   render();
 }
 document.querySelector('#reset').addEventListener('click', async () => {
-  generation++; moves = []; selected = null; busy = false;
+  generation++; moves = []; selected = null; busy = false; illegalPrediction = null;
   document.querySelector('#predictions').textContent = 'Play a move to see what the model predicts.';
   try { await refresh(); } catch (error) { statusElement.textContent = error.message; }
 });
 document.querySelector('#undo').addEventListener('click', async () => {
   if (busy) return;
-  generation++; moves.splice(Math.max(0, moves.length - 2)); selected = null;
+  generation++; moves.splice(Math.max(0, moves.length - (illegalPrediction ? 1 : 2))); selected = null; illegalPrediction = null;
   document.querySelector('#predictions').textContent = 'Play a move to see what the model predicts.';
   try { await refresh(); } catch (error) { statusElement.textContent = error.message; }
 });

@@ -134,8 +134,8 @@ python play.py --checkpoint checkpoints/first-run.pt
 ```
 
 Open http://127.0.0.1:8765. You play White by clicking a piece and then its
-destination. The model plays Black using its highest-scoring legal move, and
-the sidebar shows its unfiltered predictions. This is an early model: legal
-move filtering comes from python-chess, not necessarily from learned rules.
+destination. The model plays Black using its highest-scoring token without
+legal-move filtering, and the sidebar shows its raw predictions. If that token
+is not a legal move (including a special token), the game stops and displays it.
 Use `--port` if 8765 is in use; press Ctrl+C to stop. The checkpoint must
 exist locally, since model files aren't stored in Git.
