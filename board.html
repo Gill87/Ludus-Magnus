@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Ludus Magnus</title>
+<style>
+  :root { font-family: system-ui, -apple-system, sans-serif; color: #e9e7e2; background: #302e2b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  header { height: 64px; display: flex; align-items: center; padding: 0 28px; background: #262522; font-size: 19px; font-weight: 750; }
+  .logo { color: #86b34e; font-size: 27px; padding-right: 10px; }
+  .tag { font-size: 11px; color: #a5a39d; text-transform: uppercase; letter-spacing: .1em; margin-left: 12px; }
+  main { max-width: 1180px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: minmax(320px, 680px) minmax(260px, 350px); gap: 24px; align-items: start; justify-content: center; }
+  .player { display: flex; gap: 10px; align-items: center; height: 47px; font-size: 15px; font-weight: 700; }
+  .avatar { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 5px; background: #56534d; font-size: 23px; }
+  .avatar.bot { background: #779952; }
+  .sub { font-size: 12px; font-weight: 400; color: #aaa8a2; }
+  .board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1; box-shadow: 0 5px 16px #0004; }
+  .square { position: relative; border: 0; padding: 0; display: grid; place-items: center; width: 100%; aspect-ratio: 1; cursor: pointer; }
+  .light { background: #ebecd0; color: #779556; }
+  .dark { background: #779556; color: #ebecd0; }
+  .square.last.light { background: #f6f669; }
+  .square.last.dark { background: #baca44; }
+  .square.selected { background: #f5f682; }
+  .square:focus-visible { outline: 4px solid #ffdc59; outline-offset: -4px; z-index: 2; }
+  .piece { font-family: "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; font-size: clamp(32px, 6.3vw, 75px); line-height: 1; user-select: none; z-index: 1; }
+  .white-piece { color: #fff; -webkit-text-stroke: 1px #333; text-shadow: 0 2px 2px #0009; }
+  .black-piece { color: #252422; -webkit-text-stroke: .5px #eee; text-shadow: 0 2px 2px #0007; }
+  .hint::after { content: ""; position: absolute; width: 24%; height: 24%; background: #0003; border-radius: 50%; }
+  .hint.capture::after { width: 82%; height: 82%; background: transparent; border: 5px solid #0003; }
+  .rank, .file { position: absolute; font-size: 11px; font-weight: 700; line-height: 1; }
+  .rank { left: 3px; top: 3px; } .file { right: 3px; bottom: 3px; }
+  aside { background: #262522; border-radius: 6px; overflow: hidden; min-height: 500px; }
+  .panel-head { padding: 22px; text-align: center; border-bottom: 1px solid #3d3b37; }
+  h1 { font-size: 22px; margin: 0 0 5px; } h2 { font-size: 14px; margin: 0 0 8px; }
+  .muted { color: #aaa8a2; font-size: 13px; line-height: 1.5; }
+  .status { color: #d7d6d1; font-size: 14px; min-height: 42px; }
+  .moves { height: 235px; overflow-y: auto; padding: 10px 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .move-row { display: grid; grid-template-columns: 34px 1fr 1fr; padding: 5px 8px; border-radius: 3px; }
+  .move-row:nth-child(odd) { background: #34322f; } .move-number { color: #8f8e89; }
+  .actions { padding: 0 16px 16px; display: flex; gap: 8px; }
+  .action { flex: 1; border: 0; border-radius: 5px; padding: 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; background: #45433f; color: #eee; }
+  .action.primary { background: #81a84c; box-shadow: 0 3px #587a2e; }
+  .action:hover { filter: brightness(1.12); } .action:disabled { opacity: .5; cursor: default; }
+  .insights { padding: 17px; border-top: 1px solid #3d3b37; }
+  .prediction { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+  .legal { color: #a3c77a; } .illegal { color: #e69c8f; }
+  .footnote { font-size: 11px; color: #92908a; line-height: 1.5; }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(280px, 600px); margin-top: 12px; } aside { min-height: 0; } .moves { height: 150px; } .piece { font-size: clamp(30px, 10vw, 70px); } header { padding: 0 16px; } }
+</style>
+</head>
+<body>
+<header><span class="logo">♞</span> Ludus Magnus <span class="tag">Local chess model</span></header>
+<main>
+  <section aria-label="Chess game">
+    <div class="player"><span class="avatar bot">♞</span><span>Ludus Magnus<div class="sub">First training epoch · plays black</div></span></div>
+    <div id="board" class="board" aria-label="Chessboard"></div>
+    <div class="player"><span class="avatar">♙</span><span>You<div class="sub">Playing white</div></span></div>
+  </section>
+  <aside>
+    <div class="panel-head"><h1>Play Ludus Magnus</h1><div id="status" class="status">Loading game…</div></div>
+    <div id="moves" class="moves" aria-label="Move history"></div>
+    <div class="actions"><button class="action" id="undo">Take back</button><button class="action primary" id="reset">New game</button></div>
+    <div class="insights">
+      <h2>Model's raw predictions</h2>
+      <div id="predictions" class="muted">Play a move to see what the model predicts.</div>
+      <p class="footnote">Raw predictions may be illegal. The model plays its highest-scoring legal move; the rules are supplied by python-chess. Percentages are unfiltered probabilities across the whole vocabulary.</p>
+    </div>
+  </aside>
+</main>
+<script>
+const glyphs = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let moves = [], state = null, selected = null, busy = false, generation = 0;
+const boardElement = document.querySelector('#board');
+const statusElement = document.querySelector('#status');
+async function request(path, history) {
+  const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({moves:history})});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+function render() {
+  boardElement.replaceChildren();
+  const last = moves.at(-1);
+  for (let rank = 8; rank >= 1; rank--) {
+    for (let file = 0; file < 8; file++) {
+      const square = 'abcdefgh'[file] + rank, piece = state.board[square];
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `square ${(file + rank) % 2 ? 'light' : 'dark'}`;
+      button.setAttribute('aria-label', `${square}${piece ? ' ' + piece : ' empty'}`);
+      if (last && (square === last.slice(0,2) || square === last.slice(2,4))) button.classList.add('last');
+      if (selected === square) button.classList.add('selected');
+      if (selected && state.legal_moves.some(m => m.slice(0,2) === selected && m.slice(2,4) === square)) {
+        button.classList.add('hint'); if (piece) button.classList.add('capture');
+      }
+      if (piece) {
+        const span = document.createElement('span');
+        span.className = `piece ${piece === piece.toUpperCase() ? 'white-piece' : 'black-piece'}`;
+        span.textContent = glyphs[piece]; button.append(span);
+      }
+      if (file === 0) { const r = document.createElement('span'); r.className = 'rank'; r.textContent = rank; button.append(r); }
+      if (rank === 1) { const f = document.createElement('span'); f.className = 'file'; f.textContent = 'abcdefgh'[file]; button.append(f); }
+      button.addEventListener('click', () => selectSquare(square));
+      boardElement.append(button);
+    }
+  }
+  const list = document.querySelector('#moves'); list.replaceChildren();
+  for (let i = 0; i < state.san.length; i += 2) {
+    const row = document.createElement('div'); row.className = 'move-row';
+    for (const text of [`${i/2+1}.`, state.san[i], state.san[i+1] || '']) {
+      const cell = document.createElement('span'); cell.textContent = text; row.append(cell);
+    }
+    row.firstChild.className = 'move-number'; list.append(row);
+  }
+  list.scrollTop = list.scrollHeight;
+  statusElement.textContent = state.game_over ? `Game over · ${state.result}` : busy ? 'Ludus Magnus is thinking…' : state.check ? 'Check! Your move.' : 'Your move · play as white';
+  document.querySelector('#undo').disabled = busy || !moves.length;
+}
+async function refresh() { state = await request('/api/board', moves); render(); }
+async function selectSquare(square) {
+  if (busy || state.game_over || state.turn !== 'white') return;
+  const choices = selected ? state.legal_moves.filter(m => m.slice(0,2) === selected && m.slice(2,4) === square) : [];
+  if (choices.length) {
+    let chosen = choices[0];
+    if (choices.length > 1) {
+      const promotion = prompt('Promote to: q (queen), r (rook), b (bishop), or n (knight)', 'q');
+      if (promotion === null) return;
+      chosen = choices.find(m => m[4] === promotion.toLowerCase().trim());
+      if (!chosen) { alert('Choose q, r, b, or n.'); return; }
+    }
+    moves.push(chosen); selected = null; busy = true; render();
+    const current = generation;
+    try {
+      state = await request('/api/board', moves);
+      if (current !== generation) return;
+      render();
+      if (!state.game_over) {
+        const prediction = await request('/api/predict', moves);
+        if (current !== generation) return;
+        const display = document.querySelector('#predictions'); display.replaceChildren();
+        for (const item of prediction.raw) {
+          const row = document.createElement('div'); row.className = 'prediction';
+          const label = document.createElement('span'); label.textContent = item.move;
+          const info = document.createElement('span'); info.className = item.legal ? 'legal' : 'illegal';
+          info.textContent = `${(item.probability*100).toFixed(1)}% · ${item.legal ? 'legal' : 'illegal'}`;
+          row.append(label, info); display.append(row);
+        }
+        moves.push(prediction.move);
+        state = await request('/api/board', moves);
+        if (current !== generation) return;
+      }
+    } catch (error) { statusElement.textContent = `Error: ${error.message}`; busy = false; return; }
+    busy = false; render(); return;
+  }
+  const piece = state.board[square];
+  selected = piece && piece === piece.toUpperCase() ? square : null;
+  render();
+}
+document.querySelector('#reset').addEventListener('click', async () => {
+  generation++; moves = []; selected = null; busy = false;
+  document.querySelector('#predictions').textContent = 'Play a move to see what the model predicts.';
+  try { await refresh(); } catch (error) { statusElement.textContent = error.message; }
+});
+document.querySelector('#undo').addEventListener('click', async () => {
+  if (busy) return;
+  generation++; moves.splice(Math.max(0, moves.length - 2)); selected = null;
+  document.querySelector('#predictions').textContent = 'Play a move to see what the model predicts.';
+  try { await refresh(); } catch (error) { statusElement.textContent = error.message; }
+});
+refresh().catch(error => { statusElement.textContent = `Error: ${error.message}`; });
+</script>
+</body>
+</html>
