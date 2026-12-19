@@ -125,6 +125,16 @@ not silently truncated. Validation loss is averaged over winner-move targets.
 EOS and the losing side's moves do not contribute to loss. The model is a
 baseline, not yet a playable chess engine; it does not guarantee legal moves.
 
+Measure unfiltered top-move legality and exact-move accuracy on held-out games:
+
+```sh
+python evaluate.py --checkpoint checkpoints/first-run.pt
+```
+
+Metrics cover winner-move target positions only. Exact-move accuracy measures
+whether the model chose the recorded move, not whether it chose a good move;
+multiple moves can be good. Opening and later legality are reported separately.
+
 ## Play locally
 
 After training a checkpoint, start the local board:
