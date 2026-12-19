@@ -38,9 +38,12 @@ def main():
     parser.add_argument("--data", type=Path, default=Path("data/prepared_clean_2023_2026"))
     parser.add_argument("--output", type=Path, default=Path("checkpoints/continued"))
     parser.add_argument("--max-epochs", type=int, default=5)
+    parser.add_argument("--learning-rate", type=float, help="override resumed learning rate, retaining AdamW state")
     args = parser.parse_args()
     if args.max_epochs < 1:
         parser.error("--max-epochs must be positive")
+    if args.learning_rate is not None and args.learning_rate <= 0:
+        parser.error("--learning-rate must be positive")
     if args.output.exists():
         parser.error("Choose a new output directory; existing runs are never overwritten")
     device = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -74,13 +77,16 @@ def main():
     for epoch in range(1, args.max_epochs + 1):
         checkpoint = args.output / f"epoch-{epoch}.pt"
         print(f"\nStarting additional epoch {epoch}/{args.max_epochs} from {best}", flush=True)
-        subprocess.run([
+        command = [
             sys.executable, str(Path(__file__).with_name("train.py")),
             "--data", str(args.data), "--resume", str(best), "--epochs", "1",
             "--device", device, "--output", str(checkpoint),
             "--seed", str(42 + int(torch.load(
                 best, map_location="cpu", weights_only=True)["steps"])),
-        ], check=True)
+        ]
+        if args.learning_rate is not None:
+            command.extend(["--override-learning-rate", str(args.learning_rate)])
+        subprocess.run(command, check=True)
         current = measure(checkpoint, games, device)
         accepted = improving(previous, current)
         report["epochs"].append({"epoch": epoch, "checkpoint": str(checkpoint),

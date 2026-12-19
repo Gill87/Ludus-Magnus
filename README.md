@@ -151,6 +151,11 @@ parameters. These are experimental goals, not expected or guaranteed results.
 The shuffle/dropout seed for each new epoch is derived from the saved step
 count, rather than repeating the same random sequence on every restart.
 
+For an explicit learning-rate experiment while retaining AdamW moments, pass
+`--learning-rate 0.0001` to `continue_training.py`, or
+`--override-learning-rate 0.0001` directly to `train.py`. Otherwise resumed
+training retains the checkpoint's learning rate.
+
 The context limit defaults to 512 tokens. Longer games are skipped and counted,
 not silently truncated. Validation loss is averaged over winner-move targets.
 EOS and the losing side's moves do not contribute to loss. The model is a

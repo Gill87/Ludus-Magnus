@@ -89,6 +89,8 @@ def main():
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--learning-rate", type=float, default=0.0003)
+    parser.add_argument("--override-learning-rate", type=float,
+                        help="explicitly replace resumed optimizer learning rate without clearing its state")
     parser.add_argument("--dimension", type=int, default=128)
     parser.add_argument("--layers", type=int, default=2)
     parser.add_argument("--max-length", type=int, default=512)
@@ -99,6 +101,8 @@ def main():
         parser.error("Sizes and learning rate must be positive; max-steps must be non-negative")
     if args.output.exists():
         parser.error(f"Checkpoint already exists: {args.output}")
+    if args.override_learning_rate is not None and args.override_learning_rate <= 0:
+        parser.error("--override-learning-rate must be positive")
     if args.device == "mps" and not torch.backends.mps.is_available():
         parser.error("MPS is unavailable")
 
@@ -117,6 +121,10 @@ def main():
         model = ChessTransformer(**config).to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
         steps, completed_epochs = 0, 0
+    if args.override_learning_rate is not None:
+        for group in optimizer.param_groups:
+            group["lr"] = args.override_learning_rate
+        print(f"Learning rate explicitly set to {args.override_learning_rate}; AdamW state retained.", flush=True)
     train = load_games(args.data / "train.jsonl", config["max_length"])
     validation = load_games(args.data / "validation.jsonl", config["max_length"])
     train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, collate_fn=tensor_batch)
@@ -155,6 +163,7 @@ def main():
             "data": str(args.data), "seed": args.seed, "batch_size": args.batch_size,
             "validation_loss": val_loss, "full_epoch": full_epoch,
             "training_loss": train_loss,
+            "learning_rate": optimizer.param_groups[0]["lr"],
             "resumed_from": str(args.resume) if args.resume else None,
             "optimizer_restarted": bool(args.resume and "optimizer" not in previous),
         })
