@@ -120,6 +120,16 @@ checkpoint path. Device selection is automatic: Apple MPS if available,
 otherwise CPU; override with `--device cpu` or `--device mps`. No checkpoint
 is overwritten. Checkpoints are ignored by Git.
 
+Every new checkpoint contains the model weights, AdamW state, step count,
+configuration, validation loss, and run metadata. For multiple epochs, one
+checkpoint is saved per epoch with a numbered filename. Resume an existing
+checkpoint using `--resume`; its optimizer state and learning rate are restored.
+The legacy first checkpoint lacks optimizer state, so continuing from it
+requires `--allow-fresh-optimizer` and starts AdamW anew. `--epochs` counts
+additional epochs in the new run. The saved metadata does not provide exact
+mid-epoch continuation: random generator and data-loader position are not
+fully restored, and partial runs resume at the beginning of a new pass.
+
 The context limit defaults to 512 tokens. Longer games are skipped and counted,
 not silently truncated. Validation loss is averaged over winner-move targets.
 EOS and the losing side's moves do not contribute to loss. The model is a

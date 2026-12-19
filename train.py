@@ -50,10 +50,41 @@ def evaluate(model, loader, device):
     return total_loss / total_targets
 
 
+def load_training_checkpoint(path, device, learning_rate, allow_fresh_optimizer=False):
+    checkpoint = torch.load(path, map_location=device, weights_only=True)
+    if tuple(checkpoint["vocab"]) != VOCAB:
+        raise ValueError("Checkpoint vocabulary does not match this tokenizer")
+    model = ChessTransformer(**checkpoint["config"]).to(device)
+    model.load_state_dict(checkpoint["model"])
+    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+    if "optimizer" in checkpoint:
+        optimizer.load_state_dict(checkpoint["optimizer"])
+        print("Restored AdamW state and learning rate from checkpoint.", flush=True)
+    elif not allow_fresh_optimizer:
+        raise ValueError("Checkpoint has no optimizer state; use --allow-fresh-optimizer to start AdamW anew")
+    else:
+        print("WARNING: checkpoint has no optimizer state; starting AdamW fresh.", flush=True)
+    return model, optimizer, checkpoint
+
+
+def save_training_checkpoint(path, model, optimizer, config, steps, completed_epochs, metadata):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as output:
+        torch.save({
+            "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+            "config": config, "vocab": VOCAB, "steps": steps,
+            "completed_epochs": completed_epochs, "metadata": metadata,
+            "torch_rng_state": torch.get_rng_state(),
+        }, output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/prepared_2024_2025"))
     parser.add_argument("--output", type=Path, default=Path("checkpoints/ludus.pt"))
+    parser.add_argument("--resume", type=Path, help="load model and optimizer from a checkpoint")
+    parser.add_argument("--allow-fresh-optimizer", action="store_true",
+                        help="allow resuming a legacy checkpoint without AdamW state")
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=4)
@@ -74,15 +105,25 @@ def main():
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     device = "mps" if args.device == "auto" and torch.backends.mps.is_available() else ("cpu" if args.device == "auto" else args.device)
-    train = load_games(args.data / "train.jsonl", args.max_length)
-    validation = load_games(args.data / "validation.jsonl", args.max_length)
+    if args.resume:
+        model, optimizer, previous = load_training_checkpoint(
+            args.resume, device, args.learning_rate, args.allow_fresh_optimizer)
+        config = previous["config"]
+        steps = previous.get("steps", 0)
+        completed_epochs = previous.get("completed_epochs")
+    else:
+        config = {"dimension": args.dimension, "layers": args.layers,
+                  "max_length": args.max_length, "dropout": 0.1}
+        model = ChessTransformer(**config).to(device)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
+        steps, completed_epochs = 0, 0
+    train = load_games(args.data / "train.jsonl", config["max_length"])
+    validation = load_games(args.data / "validation.jsonl", config["max_length"])
     train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, collate_fn=tensor_batch)
     val_loader = DataLoader(validation, batch_size=args.batch_size, collate_fn=tensor_batch)
-    model = ChessTransformer(args.dimension, args.layers, args.max_length).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
     print(f"Device: {device}; parameters: {sum(p.numel() for p in model.parameters()):,}", flush=True)
 
-    steps = 0
+    session_steps = 0
     for epoch in range(args.epochs):
         model.train()
         for batch in train_loader:
@@ -92,22 +133,27 @@ def main():
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
             steps += 1
-            if steps == 1 or steps % 25 == 0:
-                print(f"epoch {epoch + 1} step {steps} train loss {loss.item():.4f}", flush=True)
-            if args.max_steps and steps >= args.max_steps:
+            session_steps += 1
+            if session_steps == 1 or session_steps % 25 == 0:
+                print(f"epoch {epoch + 1} session step {session_steps} total step {steps} train loss {loss.item():.4f}", flush=True)
+            if args.max_steps and session_steps >= args.max_steps:
                 break
         val_loss = evaluate(model, val_loader, device)
         print(f"epoch {epoch + 1}: validation loss {val_loss:.4f}", flush=True)
-        if args.max_steps and steps >= args.max_steps:
+        full_epoch = not args.max_steps or session_steps < args.max_steps or session_steps % len(train_loader) == 0
+        if full_epoch and completed_epochs is not None:
+            completed_epochs += 1
+        path = args.output if args.epochs == 1 else args.output.with_name(
+            f"{args.output.stem}-epoch-{epoch + 1}{args.output.suffix}")
+        save_training_checkpoint(path, model, optimizer, config, steps, completed_epochs, {
+            "data": str(args.data), "seed": args.seed, "batch_size": args.batch_size,
+            "validation_loss": val_loss, "full_epoch": full_epoch,
+            "resumed_from": str(args.resume) if args.resume else None,
+            "optimizer_restarted": bool(args.resume and "optimizer" not in previous),
+        })
+        print(f"Saved {path}", flush=True)
+        if args.max_steps and session_steps >= args.max_steps:
             break
-
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    # Save configuration and vocabulary along with parameters for reproducible loading.
-    with args.output.open("xb") as checkpoint:
-        torch.save({"model": model.state_dict(), "config": {
-            "dimension": args.dimension, "layers": args.layers, "max_length": args.max_length,
-            "dropout": 0.1}, "vocab": VOCAB, "steps": steps}, checkpoint)
-    print(f"Saved {args.output}")
 
 
 if __name__ == "__main__":
