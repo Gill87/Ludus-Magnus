@@ -135,6 +135,19 @@ Metrics cover winner-move target positions only. Exact-move accuracy measures
 whether the model chose the recorded move, not whether it chose a good move;
 multiple moves can be good. Opening and later legality are reported separately.
 
+To extend a prepared training set while keeping the original validation games
+unchanged, first prepare the additional archives separately, then run:
+
+```sh
+python extend_data.py --base data/prepared_2024_2025 --extra data/prepared_2026 --output data/prepared_extended
+```
+
+The extension combines both splits of the additional dataset into training,
+excluding move-sequence duplicates of the existing training and validation
+sets. The original validation file is copied unchanged. This preserves
+comparability with the first checkpoint but does not evaluate generalization
+to new 2026 games; retain a separate new holdout if that is needed.
+
 ## Play locally
 
 After training a checkpoint, start the local board:
