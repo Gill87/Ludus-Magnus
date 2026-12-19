@@ -194,6 +194,13 @@ recorded result, and retains both source GM title tags for future inspection.
 This guard still allows resignation/time wins on nonterminal boards. Existing
 checkpoints were trained before cleanup and have not been retrained.
 
+An additional 2,459 unique decisive GM-vs-GM games from the 2022 Lichess
+broadcast archives are prepared locally in `data/prepared_clean_2022_2026`.
+This expanded set has 27,592 training games and 1,308,101 winner targets.
+The original validation file remains unchanged. Its
+[full audit passes](reports/pipeline-audit-2022-2026.json). Select this dataset
+explicitly with `--data`; existing training runs are not switched mid-run.
+
 To extend a prepared training set while keeping the original validation games
 unchanged, first prepare the additional archives separately, then run:
 

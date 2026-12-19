@@ -1,0 +1,46 @@
+{
+  "data": "data/prepared_clean_2022_2026",
+  "passed": true,
+  "training": {
+    "records": 27592,
+    "winner_targets": 1308101,
+    "moves": 2602358,
+    "over_context_512": 0,
+    "terminal_result_mismatches": 0,
+    "0-1": 11502,
+    "duplicate_sequences": 0,
+    "1-0": 16090
+  },
+  "validation": {
+    "records": 1419,
+    "winner_targets": 67662,
+    "moves": 134616,
+    "over_context_512": 0,
+    "terminal_result_mismatches": 0,
+    "1-0": 827,
+    "duplicate_sequences": 0,
+    "0-1": 592
+  },
+  "identical_full_sequences_across_splits": 0,
+  "identical_lichess_source_urls_across_splits": 0,
+  "validation_byte_identical_to_baseline": true,
+  "validation_games_with_training_prefix_by_plies": {
+    "10": 1085,
+    "20": 155,
+    "40": 1
+  },
+  "error_examples": {
+    "training": [],
+    "validation": []
+  },
+  "terminal_result_mismatch_examples": {
+    "training": [],
+    "validation": []
+  },
+  "scope": [
+    "Checks every saved input, target, and recorded move; not model playing strength.",
+    "Shared openings are not full-game duplicates; validation is not opening-disjoint.",
+    "Prepared records lack GM title tags and original PGN text: cannot independently reverify source titles or extraction against raw PGN.",
+    "Identical source URLs and move sequences are checked; differently recorded versions of the same real-world game may escape detection."
+  ]
+}
