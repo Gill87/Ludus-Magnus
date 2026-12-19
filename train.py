@@ -126,12 +126,16 @@ def main():
     session_steps = 0
     for epoch in range(args.epochs):
         model.train()
+        train_loss_sum, train_target_count = 0.0, 0
         for batch in train_loader:
             optimizer.zero_grad(set_to_none=True)
             loss = batch_loss(model, batch, device)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
+            count = int((batch["targets"] != IGNORE).sum())
+            train_loss_sum += loss.item() * count
+            train_target_count += count
             steps += 1
             session_steps += 1
             if session_steps == 1 or session_steps % 25 == 0:
@@ -139,6 +143,8 @@ def main():
             if args.max_steps and session_steps >= args.max_steps:
                 break
         val_loss = evaluate(model, val_loader, device)
+        train_loss = train_loss_sum / train_target_count
+        print(f"epoch {epoch + 1}: average training loss {train_loss:.4f}", flush=True)
         print(f"epoch {epoch + 1}: validation loss {val_loss:.4f}", flush=True)
         full_epoch = not args.max_steps or session_steps < args.max_steps or session_steps % len(train_loader) == 0
         if full_epoch and completed_epochs is not None:
@@ -148,6 +154,7 @@ def main():
         save_training_checkpoint(path, model, optimizer, config, steps, completed_epochs, {
             "data": str(args.data), "seed": args.seed, "batch_size": args.batch_size,
             "validation_loss": val_loss, "full_epoch": full_epoch,
+            "training_loss": train_loss,
             "resumed_from": str(args.resume) if args.resume else None,
             "optimizer_restarted": bool(args.resume and "optimizer" not in previous),
         })

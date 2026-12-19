@@ -130,6 +130,21 @@ additional epochs in the new run. The saved metadata does not provide exact
 mid-epoch continuation: random generator and data-loader position are not
 fully restored, and partial runs resume at the beginning of a new pass.
 
+For bounded continuation, one epoch at a time with evaluation and a stopping
+criterion:
+
+```sh
+python continue_training.py --max-epochs 5 --output checkpoints/continued
+```
+
+This restores AdamW state, keeps each checkpoint, and writes `progress.json`.
+It continues only if validation loss drops by at least 0.01 and raw top-move
+legality does not decline. This is a conservative heuristic, not a statistical
+overfitting test; repeated model selection on validation eventually calls for
+an untouched test set. Training logs now include winner-target-weighted mean
+training loss over the epoch (with dropout and parameters changing during the
+pass), not a fixed-model, dropout-free train/validation gap estimate.
+
 The context limit defaults to 512 tokens. Longer games are skipped and counted,
 not silently truncated. Validation loss is averaged over winner-move targets.
 EOS and the losing side's moves do not contribute to loss. The model is a
