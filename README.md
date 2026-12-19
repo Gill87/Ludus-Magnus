@@ -156,6 +156,12 @@ For an explicit learning-rate experiment while retaining AdamW moments, pass
 `--override-learning-rate 0.0001` directly to `train.py`. Otherwise resumed
 training retains the checkpoint's learning rate.
 
+For depth experiments, `expand_model.py --resume ... --layers 6 --output ...`
+copies existing parameters and their AdamW states into a deeper model. New
+blocks start as identity residual blocks (zero output projections); a test
+checks that initial logits are unchanged and that the added blocks can learn.
+New parameters acquire fresh optimizer state at their first update.
+
 The context limit defaults to 512 tokens. Longer games are skipped and counted,
 not silently truncated. Validation loss is averaged over winner-move targets.
 EOS and the losing side's moves do not contribute to loss. The model is a
