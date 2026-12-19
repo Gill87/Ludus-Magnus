@@ -145,6 +145,18 @@ Metrics cover winner-move target positions only. Exact-move accuracy measures
 whether the model chose the recorded move, not whether it chose a good move;
 multiple moves can be good. Opening and later legality are reported separately.
 
+### Pipeline audit
+
+```sh
+python audit_data.py --data data/prepared_extended_2023_2026
+```
+
+This replays every game, checks winner-only target alignment and split overlap,
+and compares validation bytes to the original holdout. It exits nonzero when
+it finds data conflicts; it never modifies the dataset. The current audit
+flags three training-game result conflicts. See
+[the audit findings](reports/pipeline-audit.md) for details and limitations.
+
 To extend a prepared training set while keeping the original validation games
 unchanged, first prepare the additional archives separately, then run:
 

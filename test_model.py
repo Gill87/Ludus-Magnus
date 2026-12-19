@@ -44,6 +44,53 @@ class ModelTests(unittest.TestCase):
             optimizer.step()
         self.assertLess(batch_loss(self.model, batch, "cpu").item(), initial * 0.25)
 
+    def test_all_prefix_outputs_match_full_forward(self):
+        self.model.eval()
+        ids = torch.tensor([encode(["<BOS>", "e2e4", "e7e5", "g1f3", "b8c6"])])
+        with torch.no_grad():
+            full = self.model(ids)
+            for length in range(1, ids.shape[1] + 1):
+                torch.testing.assert_close(
+                    full[:, length - 1], self.model(ids[:, :length])[:, -1],
+                    atol=1e-6, rtol=1e-5)
+
+    def test_padding_does_not_affect_real_predictions(self):
+        self.model.eval()
+        short = make_example(["e2e4"], "1-0")
+        long = make_example(["d2d4", "d7d5", "c2c4"], "0-1")
+        batch = tensor_batch([short, long])
+        with torch.no_grad():
+            outputs = self.model(batch["input_ids"], batch["attention_mask"])
+            alone = self.model(torch.tensor([short["input_ids"]]))
+            torch.testing.assert_close(outputs[0, :2], alone[0])
+            changed = batch["input_ids"].clone()
+            changed[0, 2:] = torch.tensor(encode(["g1f3", "b8c6"]))
+            masked_outputs = self.model(changed, batch["attention_mask"])
+            torch.testing.assert_close(outputs[0, :2], masked_outputs[0, :2])
+
+    def test_ignored_output_positions_have_zero_loss_gradient(self):
+        class OutputModel(torch.nn.Module):
+            def __init__(self, scores):
+                super().__init__()
+                self.scores = scores
+
+            def forward(self, inputs, mask):
+                return self.scores
+
+        batch = tensor_batch([
+            make_example(["e2e4", "e7e5", "g1f3"], "1-0"),
+            make_example(["d2d4", "d7d5"], "0-1"),
+        ])
+        scores = torch.randn(2, 4, len(VOCAB), requires_grad=True)
+        model = OutputModel(scores)
+        loss = batch_loss(model, batch, "cpu")
+        supervised = batch["targets"] != IGNORE
+        manual = torch.nn.functional.cross_entropy(scores[supervised], batch["targets"][supervised])
+        torch.testing.assert_close(loss, manual)
+        loss.backward()
+        self.assertEqual(scores.grad[~supervised].abs().sum().item(), 0)
+        self.assertGreater(scores.grad[supervised].abs().sum().item(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

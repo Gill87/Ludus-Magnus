@@ -1,0 +1,71 @@
+{
+  "data": "data/prepared_extended_2023_2026",
+  "passed": false,
+  "training": {
+    "records": 25136,
+    "winner_targets": 1194673,
+    "moves": 2376765,
+    "over_context_512": 0,
+    "terminal_result_mismatches": 3,
+    "0-1": 10501,
+    "duplicate_sequences": 0,
+    "1-0": 14635
+  },
+  "validation": {
+    "records": 1419,
+    "winner_targets": 67662,
+    "moves": 134616,
+    "over_context_512": 0,
+    "terminal_result_mismatches": 0,
+    "1-0": 827,
+    "duplicate_sequences": 0,
+    "0-1": 592
+  },
+  "identical_full_sequences_across_splits": 0,
+  "identical_lichess_source_urls_across_splits": 0,
+  "validation_byte_identical_to_baseline": true,
+  "validation_games_with_training_prefix_by_plies": {
+    "10": 1076,
+    "20": 148,
+    "40": 1
+  },
+  "error_examples": {
+    "training": [],
+    "validation": []
+  },
+  "terminal_result_mismatch_examples": {
+    "training": [
+      {
+        "line": 4692,
+        "game_id": "afe6b2ce746dc20d628553a57519721594df2bf8ee25bfe158a7bb65a94813fb",
+        "source": "https://lichess.org/broadcast/karen-asrian-memorial-2025/rapid-9/HLU1bImY/aVroMtkU",
+        "recorded_result": "1-0",
+        "board_result": "1/2-1/2",
+        "termination": "STALEMATE"
+      },
+      {
+        "line": 14232,
+        "game_id": "70d0089648db59758266cf32bbbf31f02b68480dff4264fd6883d181ef35d78c",
+        "source": "https://lichess.org/broadcast/8th-sco-international-team-chess-tournament-2026--knockout-stage/finals--tiebreaks--armageddon/dR5OmITG/xnntH2qq",
+        "recorded_result": "0-1",
+        "board_result": "1/2-1/2",
+        "termination": "INSUFFICIENT_MATERIAL"
+      },
+      {
+        "line": 16399,
+        "game_id": "dd5b6728de824e256b6d1f43142a165ef8b709efa8a56a065874bed9d7c38a9f",
+        "source": "https://lichess.org/broadcast/fide-world-team-rapid-blitz-chess-championships-2026-blitz-pool-c/round-3/eXPX6xko/uScA1RRx",
+        "recorded_result": "1-0",
+        "board_result": "0-1",
+        "termination": "CHECKMATE"
+      }
+    ],
+    "validation": []
+  },
+  "scope": [
+    "Checks every saved input, target, and recorded move; not model playing strength.",
+    "Shared openings are not full-game duplicates; validation is not opening-disjoint.",
+    "Prepared records lack GM title tags and original PGN text: cannot independently reverify source titles or extraction against raw PGN.",
+    "Identical source URLs and move sequences are checked; differently recorded versions of the same real-world game may escape detection."
+  ]
+}

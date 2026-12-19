@@ -4,7 +4,7 @@ import torch
 
 from evaluate import evaluate
 from prepare_data import make_example
-from tokenizer import TOKEN_TO_ID, VOCAB
+from tokenizer import IGNORE, TOKEN_TO_ID, VOCAB
 
 
 class FixedModel(torch.nn.Module):
@@ -22,6 +22,29 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual(result["positions"], 2)
         self.assertEqual(result["legal"], 1)
         self.assertEqual(result["correct"], 1)
+
+    def test_replay_matches_target_board_for_both_colors(self):
+        class ScriptedModel(torch.nn.Module):
+            def __init__(self, labels):
+                super().__init__()
+                self.labels = labels
+
+            def forward(self, inputs, mask):
+                scores = torch.zeros((*inputs.shape, len(VOCAB)))
+                for row, labels in enumerate(self.labels):
+                    for position, target in enumerate(labels):
+                        if target != IGNORE:
+                            scores[row, position, target] = 10
+                return scores
+
+        # Both colors win in separate synthetic examples; both sets of targets
+        # must be tested against the board BEFORE that move, including castling.
+        moves = ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6", "e1g1"]
+        games = [make_example(moves, result) for result in ("1-0", "0-1")]
+        result = evaluate(ScriptedModel([g["targets"] for g in games]), games, 2, "cpu")
+        self.assertEqual(result["positions"], len(moves))
+        self.assertEqual(result["legal"], len(moves))
+        self.assertEqual(result["correct"], len(moves))
 
 
 if __name__ == "__main__":
