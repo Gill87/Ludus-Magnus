@@ -21,6 +21,12 @@ def improving(previous, current, min_loss_drop=0.01):
     )
 
 
+def goal_reached(metrics):
+    return (metrics["positions"] > 0
+            and metrics["legal"] / metrics["positions"] >= 0.95
+            and metrics["correct"] / metrics["positions"] >= 0.80)
+
+
 def measure(checkpoint, games, device):
     model = load_model(checkpoint).to(device)
     return evaluate(model, games, 4, device)
@@ -39,6 +45,10 @@ def main():
         parser.error("Choose a new output directory; existing runs are never overwritten")
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     initial = load_model(args.resume)
+    parameter_count = sum(p.numel() for p in initial.parameters())
+    if parameter_count >= 1_000_000_000:
+        print(f"Stopped: parameter limit reached ({parameter_count:,}).", flush=True)
+        return
     games = load_games(args.data / "validation.jsonl", initial.max_length)
     del initial
     args.output.mkdir(parents=True)
@@ -48,7 +58,8 @@ def main():
     report = {"data": str(args.data), "starting_checkpoint": str(args.resume),
               "baseline": previous, "epochs": [], "best_checkpoint": str(best),
               "rule": "Validation loss drops >= 0.01 and raw legality does not decline.",
-              "max_epochs": args.max_epochs}
+              "max_epochs": args.max_epochs, "parameters": parameter_count,
+              "goal": {"raw_legality": 0.95, "exact_move_accuracy": 0.80}}
 
     def save_report():
         temporary = args.output / "progress.json.tmp"
@@ -56,6 +67,10 @@ def main():
         temporary.replace(args.output / "progress.json")
 
     save_report()
+    if goal_reached(previous):
+        report["stopped_reason"] = "Measured targets reached."
+        save_report()
+        return
     for epoch in range(1, args.max_epochs + 1):
         checkpoint = args.output / f"epoch-{epoch}.pt"
         print(f"\nStarting additional epoch {epoch}/{args.max_epochs} from {best}", flush=True)
@@ -63,6 +78,8 @@ def main():
             sys.executable, str(Path(__file__).with_name("train.py")),
             "--data", str(args.data), "--resume", str(best), "--epochs", "1",
             "--device", device, "--output", str(checkpoint),
+            "--seed", str(42 + int(torch.load(
+                best, map_location="cpu", weights_only=True)["steps"])),
         ], check=True)
         current = measure(checkpoint, games, device)
         accepted = improving(previous, current)
@@ -79,6 +96,12 @@ def main():
         else:
             report["stopped_reason"] = "Improvement criterion not met; no further epoch started."
         save_report()
+        if goal_reached(current):
+            report["stopped_reason"] = "Measured targets reached."
+            report["best_checkpoint"] = str(checkpoint)
+            save_report()
+            print(f"Measured targets reached: {checkpoint}", flush=True)
+            break
         if not accepted:
             break
     else:

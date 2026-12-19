@@ -145,6 +145,12 @@ an untouched test set. Training logs now include winner-target-weighted mean
 training loss over the epoch (with dropout and parameters changing during the
 pass), not a fixed-model, dropout-free train/validation gap estimate.
 
+Continuation also stops if raw legality reaches 95% and exact recorded-move
+accuracy reaches 80%, or before training a model with at least one billion
+parameters. These are experimental goals, not expected or guaranteed results.
+The shuffle/dropout seed for each new epoch is derived from the saved step
+count, rather than repeating the same random sequence on every restart.
+
 The context limit defaults to 512 tokens. Longer games are skipped and counted,
 not silently truncated. Validation loss is averaged over winner-move targets.
 EOS and the losing side's moves do not contribute to loss. The model is a
