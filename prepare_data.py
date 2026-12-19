@@ -13,6 +13,12 @@ import chess.pgn
 from tokenizer import BOS, EOS, IGNORE, PAD, encode
 
 
+def result_matches_board(board, result):
+    """Allow resignation/time wins, but reject contradictory terminal results."""
+    outcome = board.outcome()
+    return outcome is None or outcome.result() == result
+
+
 def make_example(moves, result):
     """Keep every move in context, but only score moves played by the winner."""
     if result not in ("1-0", "0-1"):
@@ -50,7 +56,8 @@ def main():
         parser.error("Output directory already exists; choose a new one")
 
     games, seen = [], set()
-    stats = {"read": 0, "non_gm": 0, "non_decisive": 0, "unsupported": 0, "duplicates": 0}
+    stats = {"read": 0, "non_gm": 0, "non_decisive": 0, "unsupported": 0,
+             "duplicates": 0, "result_conflicts": 0}
     while game := chess.pgn.read_game(sys.stdin):
         stats["read"] += 1
         h = game.headers
@@ -67,6 +74,9 @@ def main():
         if not moves:
             stats["unsupported"] += 1
             continue
+        if not result_matches_board(game.end().board(), h["Result"]):
+            stats["result_conflicts"] += 1
+            continue
         # Identical full move sequences have identical targets: keep just one.
         key = hashlib.sha256(" ".join(moves).encode()).hexdigest()
         if key in seen:
@@ -75,6 +85,7 @@ def main():
         seen.add(key)
         games.append({"game_id": key, "white": h.get("White"), "black": h.get("Black"),
                       "result": h["Result"], "source": h.get("GameURL", h.get("Site")),
+                      "white_title": h["WhiteTitle"], "black_title": h["BlackTitle"],
                       **make_example(moves, h["Result"])})
 
     if len(games) < 2:

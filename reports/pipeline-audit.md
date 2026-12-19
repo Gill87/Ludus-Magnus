@@ -53,3 +53,14 @@ opening predictions are not all novel. Different recordings of the same
 real-world game with different URLs/move lengths may also escape deduplication.
 
 No datasets, checkpoint weights, or training behavior were changed by this audit.
+
+## Follow-up cleanup
+
+The three flagged records were subsequently excluded into a new dataset at
+`data/prepared_clean_2023_2026`; the original dataset remains intact. There
+are now 25,133 training games and 1,194,458 winner-move targets. The original
+validation file remains byte-identical. The full replay and split audit now
+passes: [cleaned audit report](pipeline-audit-clean.json).
+
+PGN ingestion now rejects final board/result conflicts and preserves source
+GM title tags in newly prepared records. Existing checkpoints have not changed.

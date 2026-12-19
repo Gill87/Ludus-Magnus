@@ -80,7 +80,7 @@ def save_training_checkpoint(path, model, optimizer, config, steps, completed_ep
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=Path("data/prepared_2024_2025"))
+    parser.add_argument("--data", type=Path, default=Path("data/prepared_clean_2023_2026"))
     parser.add_argument("--output", type=Path, default=Path("checkpoints/ludus.pt"))
     parser.add_argument("--resume", type=Path, help="load model and optimizer from a checkpoint")
     parser.add_argument("--allow-fresh-optimizer", action="store_true",

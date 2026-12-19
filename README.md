@@ -153,9 +153,25 @@ python audit_data.py --data data/prepared_extended_2023_2026
 
 This replays every game, checks winner-only target alignment and split overlap,
 and compares validation bytes to the original holdout. It exits nonzero when
-it finds data conflicts; it never modifies the dataset. The current audit
-flags three training-game result conflicts. See
+it finds data conflicts; it never modifies the dataset. The original audit
+flagged three training-game result conflicts. See
 [the audit findings](reports/pipeline-audit.md) for details and limitations.
+
+Those three records have since been excluded in a new local dataset,
+`data/prepared_clean_2023_2026`, now the default for `train.py`. It has 25,133
+training games and 1,194,458 winner targets, with validation unchanged.
+The [cleaned-data audit](reports/pipeline-audit-clean.json) passes. Reproduce
+the cleanup without overwriting the original data:
+
+```sh
+python clean_data.py --source data/prepared_extended_2023_2026 --output data/prepared_clean_2023_2026
+python audit_data.py --data data/prepared_clean_2023_2026
+```
+
+New PGN ingestion rejects final automatic board outcomes that contradict the
+recorded result, and retains both source GM title tags for future inspection.
+This guard still allows resignation/time wins on nonterminal boards. Existing
+checkpoints were trained before cleanup and have not been retrained.
 
 To extend a prepared training set while keeping the original validation games
 unchanged, first prepare the additional archives separately, then run:
