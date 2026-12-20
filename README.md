@@ -23,6 +23,30 @@ versioned; model weights, optimizer tensors, and prepared datasets are not.
 Commands below require those local artifacts and record historical runs,
 not an instruction to resume the rejected pilot.
 
+## Repository layout
+
+```text
+ludus_magnus/
+  model.py, tokenizer.py        Core history transformer and move vocabulary
+  board_*.py, history_legality.py  Auxiliary supervision
+  data/                        Collection, preparation, and audits
+  training/                    Training, continuation, and model expansion
+  evaluation/                  Diagnostics, teacher probes, and local matches
+  experiments/                 Controlled experiment runners
+  play.py                      Local browser-board server
+tests/                         Unit and regression tests
+web/                           Browser chessboard
+reports/                       Experiment summaries and match records
+data/                          Sample PGNs; prepared datasets stay local
+checkpoints/                   Local-only weights and optimizer state
+```
+
+Run commands from the repository root using `python -m ludus_magnus.…`,
+not the old top-level script paths. No package installation or `PYTHONPATH`
+change is needed. Run all tests with `python -m unittest discover -v`.
+Historical reports retain the command names and paths used when generated.
+Reorganizing source files does not change checkpoint tensors or their format.
+
 ## First data pipeline
 
 This first step reads real games and shows how to turn their moves into
@@ -42,11 +66,12 @@ From this folder, create a virtual environment and install the dependency:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python read_games.py
+python -m ludus_magnus.data.read_games
 ```
 
-Try `python read_games.py --examples 10` to see more examples, or provide
-another PGN file: `python read_games.py path/to/games.pgn`.
+Try `python -m ludus_magnus.data.read_games --examples 10` to see more examples,
+or provide another PGN file:
+`python -m ludus_magnus.data.read_games path/to/games.pgn`.
 
 Each example consists of moves so far (starting with `<BOS>`) and the next
 move as the target. UCI moves alternate between players. The parser rejects
@@ -66,13 +91,13 @@ with `data/games.pgn`; deduplicate before combining them.
 Inspect it with:
 
 ```sh
-python read_games.py data/masters_sample.pgn --examples 2
+python -m ludus_magnus.data.read_games data/masters_sample.pgn --examples 2
 ```
 
 To fetch a fresh small sample without overwriting existing files:
 
 ```sh
-python fetch_masters.py --output data/new_sample.pgn
+python -m ludus_magnus.data.fetch_masters --output data/new_sample.pgn
 ```
 
 This requests at most 15 top games from the initial position; it is not a
@@ -94,7 +119,7 @@ To reproduce (requires the `zstd` command):
 
 ```sh
 curl -fL https://database.lichess.org/broadcast/lichess_db_broadcast_2025-01.pgn.zst -o /tmp/ludus-broadcast-2025-01.pgn.zst
-zstd -dc /tmp/ludus-broadcast-2025-01.pgn.zst | python prepare_data.py --output data/prepared --source https://database.lichess.org/broadcast/lichess_db_broadcast_2025-01.pgn.zst
+zstd -dc /tmp/ludus-broadcast-2025-01.pgn.zst | python -m ludus_magnus.data.prepare_data --output data/prepared --source https://database.lichess.org/broadcast/lichess_db_broadcast_2025-01.pgn.zst
 python -m unittest -v
 ```
 
@@ -132,7 +157,7 @@ python -m unittest -v
 For a short training smoke test on the combined 2024–2025 dataset:
 
 ```sh
-python train.py --data data/prepared_2024_2025 --max-steps 2 --output checkpoints/test.pt
+python -m ludus_magnus.training.train --data data/prepared_2024_2025 --max-steps 2 --output checkpoints/test.pt
 ```
 
 The command evaluates the full validation set even when `--max-steps` is
@@ -155,7 +180,7 @@ For bounded continuation, one epoch at a time with evaluation and a stopping
 criterion:
 
 ```sh
-python continue_training.py --max-epochs 5 --output checkpoints/continued
+python -m ludus_magnus.training.continue_training --max-epochs 5 --output checkpoints/continued
 ```
 
 This restores AdamW state, keeps each checkpoint, and writes `progress.json`.
@@ -191,7 +216,7 @@ baseline, not yet a playable chess engine; it does not guarantee legal moves.
 Measure unfiltered top-move legality and exact-move accuracy on held-out games:
 
 ```sh
-python evaluate.py --checkpoint checkpoints/first-run.pt
+python -m ludus_magnus.evaluation.evaluate --checkpoint checkpoints/first-run.pt
 ```
 
 Metrics cover winner-move target positions only. Exact-move accuracy measures
@@ -201,7 +226,7 @@ multiple moves can be good. Opening and later legality are reported separately.
 ### Pipeline audit
 
 ```sh
-python audit_data.py --data data/prepared_extended_2023_2026
+python -m ludus_magnus.data.audit_data --data data/prepared_extended_2023_2026
 ```
 
 This replays every game, checks winner-only target alignment and split overlap,
@@ -217,8 +242,8 @@ The [cleaned-data audit](reports/pipeline-audit-clean.json) passes. Reproduce
 the cleanup without overwriting the original data:
 
 ```sh
-python clean_data.py --source data/prepared_extended_2023_2026 --output data/prepared_clean_2023_2026
-python audit_data.py --data data/prepared_clean_2023_2026
+python -m ludus_magnus.data.clean_data --source data/prepared_extended_2023_2026 --output data/prepared_clean_2023_2026
+python -m ludus_magnus.data.audit_data --data data/prepared_clean_2023_2026
 ```
 
 New PGN ingestion rejects final automatic board outcomes that contradict the
@@ -237,7 +262,7 @@ To extend a prepared training set while keeping the original validation games
 unchanged, first prepare the additional archives separately, then run:
 
 ```sh
-python extend_data.py --base data/prepared_2024_2025 --extra data/prepared_2026 --output data/prepared_extended
+python -m ludus_magnus.data.extend_data --base data/prepared_2024_2025 --extra data/prepared_2026 --output data/prepared_extended
 ```
 
 The extension combines both splits of the additional dataset into training,
@@ -260,7 +285,7 @@ not a separate classifier or an extra attention layer. Losing-side positions,
 EOS, and padding remain unsupervised, matching the original winner-only task.
 
 ```sh
-python train_joint.py --resume /path/to/original/epoch-4.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/history_joint_v1 --epochs 5
+python -m ludus_magnus.training.train_joint --resume /path/to/original/epoch-4.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/history_joint_v1 --epochs 5
 ```
 
 Every epoch is evaluated on the **full original validation games** with the
@@ -285,7 +310,7 @@ gradients. Checkpoint metadata records the supervision scope and label counts.
 Pass `--board-weight 1.0` to `train_joint.py` to add board reconstruction:
 
 ```sh
-python train_joint.py --resume checkpoints/history_joint_v2/epoch-5.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/history_board_tracking_v1 --epochs 5 --legality-weight 1.0 --board-weight 1.0
+python -m ludus_magnus.training.train_joint --resume checkpoints/history_joint_v2/epoch-5.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/history_board_tracking_v1 --epochs 5 --legality-weight 1.0 --board-weight 1.0
 ```
 
 This keeps the original move-history inputs, six shared blocks, and move
@@ -314,7 +339,7 @@ guarantee improved next-move legality or recorded-move accuracy.
 ### Board readout diagnostic and targeted joint training
 
 ```sh
-python run_board_tracking_plan.py --resume checkpoints/gm_im_100k_joint/both_sides_legality_v1/epoch-2.pt --data data/prepared_gm_im_1m --output checkpoints/board_tracking_plan_v1
+python -m ludus_magnus.experiments.run_board_tracking_plan --resume checkpoints/gm_im_100k_joint/both_sides_legality_v1/epoch-2.pt --data data/prepared_gm_im_1m --output checkpoints/board_tracking_plan_v1
 ```
 
 Stage 1 updates only existing board readouts for one epoch, freezing the shared
@@ -340,7 +365,7 @@ are retained. These are bounded experiments, not a promise of 100% raw legality.
 ### Overnight legality ablation
 
 ```sh
-python run_legality_overnight.py --resume checkpoints/board_tracking_plan_v2/joint/epoch-2.pt --data data/prepared_gm_im_1m --exercise-data data/prepared_legality_exercises_v1 --output checkpoints/legality_overnight_v1 --epochs 2
+python -m ludus_magnus.experiments.run_legality_overnight --resume checkpoints/board_tracking_plan_v2/joint/epoch-2.pt --data data/prepared_gm_im_1m --exercise-data data/prepared_legality_exercises_v1 --output checkpoints/legality_overnight_v1 --epochs 2
 ```
 
 The runner refreshes illegal-move diagnostics and compares control, ranking,
@@ -366,7 +391,7 @@ contain final-epoch comparisons; `completed_arms.json` preserves partial results
 ### King-safety exercises
 
 ```sh
-python run_legality_overnight.py --king-safety --resume checkpoints/legality_overnight_v1/combined/epoch-2.pt --data data/prepared_gm_im_1m --exercise-data data/prepared_king_safety_v1 --output checkpoints/king_safety_comparison_v1 --epochs 2
+python -m ludus_magnus.experiments.run_legality_overnight --king-safety --resume checkpoints/legality_overnight_v1/combined/epoch-2.pt --data data/prepared_gm_im_1m --exercise-data data/prepared_king_safety_v1 --output checkpoints/king_safety_comparison_v1 --epochs 2
 ```
 
 Two arms start from the same checkpoint/AdamW state, with the same ranking,
@@ -387,7 +412,7 @@ legality, history-length buckets, GM exact accuracy, and board reconstruction.
 ### Matched one-head / four-head continuation
 
 ```sh
-python compare_attention_heads.py --resume checkpoints/history_board_tracking_v2/epoch-5.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/attention_heads_comparison_v1 --epochs 5
+python -m ludus_magnus.experiments.compare_attention_heads --resume checkpoints/history_board_tracking_v2/epoch-5.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/attention_heads_comparison_v1 --epochs 5
 ```
 
 Both arms start from exactly the same checkpoint tensors and AdamW state.
@@ -419,7 +444,7 @@ has a GM or IM title tag are accepted; opponents need not be titled. Rated
 bullet, blitz, rapid, and classical games are included, not ultrabullet.
 
 ```sh
-python fetch_titled_corpus.py --output data/prepared_gm_im_1m --base-data /path/to/prepared_clean_2022_2026 --target 1000000 --resume-model checkpoints/attention_heads_comparison_v1/heads-1/epoch-5.pt --training-output checkpoints/gm_im_1m_winner_only/epoch-1.pt
+python -m ludus_magnus.data.fetch_titled_corpus --output data/prepared_gm_im_1m --base-data /path/to/prepared_clean_2022_2026 --target 1000000 --resume-model checkpoints/attention_heads_comparison_v1/heads-1/epoch-5.pt --training-output checkpoints/gm_im_1m_winner_only/epoch-1.pt
 ```
 
 It targets approximately one million new **training** games (finishes the
@@ -450,8 +475,8 @@ Validation board states take precedence; identical encoded states are excluded
 from training, including transpositions. Game splits are never mixed.
 
 ```sh
-python prepare_legality.py --source /path/to/prepared_clean_2022_2026 --output data/board_legality_v1
-python train_legality.py --data data/board_legality_v1 --initialize-from /path/to/epoch-4.pt --output checkpoints/board_legality_v1 --legality-epochs 5 --gm-epochs 2
+python -m ludus_magnus.data.prepare_legality --source /path/to/prepared_clean_2022_2026 --output data/board_legality_v1
+python -m ludus_magnus.training.train_legality --data data/board_legality_v1 --initialize-from /path/to/epoch-4.pt --output checkpoints/board_legality_v1 --legality-epochs 5 --gm-epochs 2
 ```
 
 The experimental adapter copies the six-layer checkpoint's transformer and
@@ -475,7 +500,7 @@ Learning legality does not guarantee perfect move generation or 80% imitation.
 ### Stockfish teacher pilot (20K positions, unchanged model)
 
 ```sh
-python run_stockfish_pilot.py --resume checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt --source-data data/prepared_gm_im_1m --teacher-data data/prepared_stockfish_teacher_20k --output checkpoints/stockfish_teacher_20k_v1
+python -m ludus_magnus.experiments.run_stockfish_pilot --resume checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt --source-data data/prepared_gm_im_1m --teacher-data data/prepared_stockfish_teacher_20k --output checkpoints/stockfish_teacher_20k_v1
 ```
 
 The pilot labels one position from each of 20,000 distinct training games,
@@ -505,7 +530,7 @@ guaranteed Elo gain.
 ### Local rough strength estimate
 
 ```sh
-python estimate_strength.py --checkpoint checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt --engine /opt/homebrew/bin/stockfish --output reports/strength_estimate_v1
+python -m ludus_magnus.evaluation.estimate_strength --checkpoint checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt --engine /opt/homebrew/bin/stockfish --output reports/strength_estimate_v1
 ```
 
 Runs 100 raw and 100 filtered games against five Stockfish UCI_Elo settings
@@ -528,7 +553,7 @@ short caps must not be used to claim playing strength.
 After training a checkpoint, start the local board:
 
 ```sh
-python play.py --checkpoint checkpoints/first-run.pt
+python -m ludus_magnus.play --checkpoint checkpoints/first-run.pt
 ```
 
 Open http://127.0.0.1:8765. You play White by clicking a piece and then its
