@@ -1,0 +1,151 @@
+{
+  "plan": {
+    "checkpoint": "checkpoints/board_tracking_plan_v2/joint/epoch-2.pt",
+    "checkpoint_sha256": "61285bc8357d88e4c427706c209671c63e114279b1d2b7cd8740c62e5da8e149",
+    "epochs_per_arm": 2,
+    "batch_size": 4,
+    "ranking_weight": 0.25,
+    "ranking_margin": 0.5,
+    "gm_weight": 0.25,
+    "legality_weight": 1.0,
+    "board_weight": 1.0,
+    "exercise_fraction": 0.1,
+    "arms": [
+      "control",
+      "ranking",
+      "exercises",
+      "combined"
+    ],
+    "comparison": "same initial tensors/AdamW, LR, game count, batch order and optimizer updates",
+    "limitation": "single seed; curriculum changes token counts and target distribution; not equal FLOPs",
+    "evaluation": "unfiltered original benchmark, check status, history length, and new online holdout"
+  },
+  "controls_verified": true,
+  "exercises_audited": 1,
+  "arms": {
+    "control": {
+      "raw_legality": 1.0,
+      "in_check_legality": null,
+      "gm_exact": 0.328125,
+      "whole_board": 0.203125,
+      "online_legality": 0.9555555555555556,
+      "by_ply": {
+        "001-020": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "021-040": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "041-060": {
+          "positions": 12,
+          "illegal": 0
+        },
+        "061-080": {
+          "positions": 10,
+          "illegal": 0
+        },
+        "081-100": {
+          "positions": 2,
+          "illegal": 0
+        }
+      },
+      "errors": {},
+      "checkpoint": "checkpoints/legality_overnight_smoke_v2/control/epoch-2.pt"
+    },
+    "ranking": {
+      "raw_legality": 1.0,
+      "in_check_legality": null,
+      "gm_exact": 0.328125,
+      "whole_board": 0.203125,
+      "online_legality": 0.9555555555555556,
+      "by_ply": {
+        "001-020": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "021-040": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "041-060": {
+          "positions": 12,
+          "illegal": 0
+        },
+        "061-080": {
+          "positions": 10,
+          "illegal": 0
+        },
+        "081-100": {
+          "positions": 2,
+          "illegal": 0
+        }
+      },
+      "errors": {},
+      "checkpoint": "checkpoints/legality_overnight_smoke_v2/ranking/epoch-2.pt"
+    },
+    "exercises": {
+      "raw_legality": 1.0,
+      "in_check_legality": null,
+      "gm_exact": 0.328125,
+      "whole_board": 0.203125,
+      "online_legality": 0.9555555555555556,
+      "by_ply": {
+        "001-020": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "021-040": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "041-060": {
+          "positions": 12,
+          "illegal": 0
+        },
+        "061-080": {
+          "positions": 10,
+          "illegal": 0
+        },
+        "081-100": {
+          "positions": 2,
+          "illegal": 0
+        }
+      },
+      "errors": {},
+      "checkpoint": "checkpoints/legality_overnight_smoke_v2/exercises/epoch-2.pt"
+    },
+    "combined": {
+      "raw_legality": 1.0,
+      "in_check_legality": null,
+      "gm_exact": 0.328125,
+      "whole_board": 0.203125,
+      "online_legality": 0.9555555555555556,
+      "by_ply": {
+        "001-020": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "021-040": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "041-060": {
+          "positions": 12,
+          "illegal": 0
+        },
+        "061-080": {
+          "positions": 10,
+          "illegal": 0
+        },
+        "081-100": {
+          "positions": 2,
+          "illegal": 0
+        }
+      },
+      "errors": {},
+      "checkpoint": "checkpoints/legality_overnight_smoke_v2/combined/epoch-2.pt"
+    }
+  }
+}

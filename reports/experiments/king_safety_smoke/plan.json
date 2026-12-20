@@ -1,0 +1,20 @@
+{
+  "checkpoint": "checkpoints/legality_overnight_v1/combined/epoch-2.pt",
+  "checkpoint_sha256": "f9360e877adaa884be2414f5ddb3b1433e08a1a73d5df89800596fc654678f44",
+  "epochs_per_arm": 1,
+  "batch_size": 4,
+  "ranking_weight": 0.25,
+  "ranking_margin": 0.5,
+  "gm_weight": 0.25,
+  "legality_weight": 1.0,
+  "board_weight": 1.0,
+  "exercise_fraction": 0.1,
+  "arms": [
+    "control",
+    "king_safety"
+  ],
+  "focus": "king_safety",
+  "comparison": "same initial tensors/AdamW, LR, game count, batch order and optimizer updates",
+  "limitation": "single seed; curriculum changes token counts and target distribution; not equal FLOPs",
+  "evaluation": "unfiltered original benchmark, check status, history length, and new online holdout"
+}

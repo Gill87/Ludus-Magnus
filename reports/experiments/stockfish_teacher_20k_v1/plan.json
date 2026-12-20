@@ -1,0 +1,18 @@
+{
+  "resume": "checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt",
+  "positions": 20000,
+  "held_out_teacher_positions": 500,
+  "epochs": 3,
+  "nodes_per_teacher_position": 50000,
+  "multipv": 5,
+  "loss_weights": {
+    "teacher_best_move": 1,
+    "teacher_soft_distribution": 0.5,
+    "legality": 1,
+    "board": 1,
+    "illegal_top_score": 0.25
+  },
+  "architecture": "unchanged history-only, six layers, one attention head per layer",
+  "target_policy": "Stockfish labels replace human imitation targets at selected positions",
+  "evaluations": "original GM benchmark, 500 teacher positions, paired move-quality probe and raw/filtered games"
+}

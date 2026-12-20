@@ -1,0 +1,46 @@
+{
+  "positions": 64,
+  "legal": 64,
+  "correct": 21,
+  "raw_legality": 1.0,
+  "exact_move_accuracy": 0.328125,
+  "mean_legal_probability_mass": 0.940715859644115,
+  "mean_legal_mass_on_illegal_top_predictions": 0.0,
+  "mean_illegal_over_best_legal_logit_gap": 0.0,
+  "error_categories": {},
+  "by_ply": {
+    "001-020": {
+      "positions": 20,
+      "illegal": 0
+    },
+    "021-040": {
+      "positions": 20,
+      "illegal": 0
+    },
+    "041-060": {
+      "positions": 12,
+      "illegal": 0
+    },
+    "061-080": {
+      "positions": 10,
+      "illegal": 0
+    },
+    "081-100": {
+      "positions": 2,
+      "illegal": 0
+    }
+  },
+  "by_check_status": {
+    "not_in_check": {
+      "positions": 64,
+      "illegal": 0
+    }
+  },
+  "examples": {},
+  "category_note": "Exclusive structural-first diagnostics; one prediction may violate multiple rules. Ply is half-move number.",
+  "checkpoint": "checkpoints/king_safety_smoke/control/epoch-1.pt",
+  "data": "data/prepared_legality_overnight_smoke/validation.jsonl",
+  "games": 2,
+  "validation_sha256": "1db60888f0f7425f0a15225b9d4639879e5c84ae568d2497a2669230e2e38e99",
+  "scope": "original winner-target benchmark; no filtering"
+}

@@ -1,0 +1,85 @@
+{
+  "positions": 90,
+  "legal": 89,
+  "correct": 27,
+  "illegal": 1,
+  "illegal_with_legal_mass_above_90pct": 0,
+  "illegal_with_logit_gap_below_0_5": 0,
+  "raw_legality": 0.9888888888888889,
+  "exact_move_accuracy": 0.3,
+  "mean_legal_probability_mass": 0.837855542368359,
+  "mean_legal_mass_on_illegal_top_predictions": 0.2912273108959198,
+  "mean_illegal_over_best_legal_logit_gap": 0.5426325798034668,
+  "error_categories": {
+    "invalid_promotion": 1
+  },
+  "by_ply": {
+    "001-020": {
+      "positions": 20,
+      "illegal": 0
+    },
+    "021-040": {
+      "positions": 20,
+      "illegal": 0
+    },
+    "041-060": {
+      "positions": 20,
+      "illegal": 0
+    },
+    "061-080": {
+      "positions": 17,
+      "illegal": 0
+    },
+    "081-100": {
+      "positions": 10,
+      "illegal": 1,
+      "invalid_promotion": 1
+    },
+    "101-150": {
+      "positions": 3,
+      "illegal": 0
+    }
+  },
+  "by_check_status": {
+    "not_in_check": {
+      "positions": 88,
+      "illegal": 1
+    },
+    "in_check": {
+      "positions": 2,
+      "illegal": 0
+    }
+  },
+  "examples": {
+    "invalid_promotion": [
+      {
+        "game_index": 49,
+        "ply": 97,
+        "fen": "8/K7/P2n4/k5p1/6P1/2P2B2/6P1/8 w - - 1 49",
+        "prediction": "a7a8q",
+        "recorded_move": "f3e2",
+        "in_check": false,
+        "legal_probability_mass": 0.2912273108959198,
+        "illegal_over_best_legal_logit_gap": 0.5426325798034668,
+        "recent_history": [
+          "b5a5",
+          "d6c5",
+          "a5a6",
+          "g7e8",
+          "a4a5",
+          "e8d6",
+          "a6a7",
+          "c5b5",
+          "a5a6",
+          "b5a5"
+        ]
+      }
+    ]
+  },
+  "category_note": "Exclusive structural-first diagnostics; one prediction may violate multiple rules. Ply is half-move number.",
+  "checkpoint": "checkpoints/king_safety_smoke/king_safety/epoch-1.pt",
+  "data": "data/prepared_legality_overnight_smoke/new_validation.jsonl",
+  "games": 2,
+  "validation_sha256": "c2fec8f84f66de04ef3b398c735bf32455a943b754afbd24dcd50e23c7c776f1",
+  "scope": "original winner-target benchmark; no filtering"
+}

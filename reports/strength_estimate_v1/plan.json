@@ -1,0 +1,25 @@
+{
+  "checkpoint": "checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt",
+  "checkpoint_sha256": "db6b039dca9ba88cd1851a8f0e96253e203317a855e79548b328c64079c4c938",
+  "engine": {
+    "name": "Stockfish 19",
+    "author": "the Stockfish developers (see AUTHORS file)"
+  },
+  "engine_path": "/opt/homebrew/bin/stockfish",
+  "configured_elo_levels": [
+    1320,
+    1520,
+    1720,
+    1920,
+    2120
+  ],
+  "games_per_mode": 100,
+  "engine_seconds_per_move": 0.1,
+  "model_policy": "deterministic argmax; no search",
+  "device": "mps",
+  "max_plies": 400,
+  "draw_claims": "claim threefold/50-move draw whenever available",
+  "cap_note": "Games reaching the ply limit are adjudicated draws; inspect this count because it can inflate estimated strength.",
+  "opening_policy": "paired colors, same opening suite in both modes; repeated across anchor levels",
+  "warning": "UCI_Elo values are configured anchors, not verified opponent ratings at this time control. No official Elo claim."
+}

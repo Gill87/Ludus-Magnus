@@ -1,0 +1,101 @@
+{
+  "plan": {
+    "starting_checkpoint": "/Users/gurigill/new-worktree/checkpoints/history_board_tracking_v2/epoch-5.pt",
+    "checkpoint_sha256": "4cb31e0bdc91affb7493660b83c0a5061831a5bf3e3921a807e8709af239de39",
+    "heads": [
+      1,
+      4
+    ],
+    "epochs_per_arm": 5,
+    "primary_endpoint": "Final epoch, same full original held-out winner positions; no filtering",
+    "controls": "Identical starting tensors/AdamW state, data order, LR, batch size and three loss weights",
+    "limitation": "Single matched-seed continuation experiment; not architecture-from-scratch comparison"
+  },
+  "controls_verified": true,
+  "one_head": {
+    "raw_legality": 0.8583843220714729,
+    "exact_move_accuracy": 0.22828175342141824,
+    "gm_validation_loss": 3.682527114594389,
+    "board": {
+      "positions": 67662,
+      "squares_correct": 3582086,
+      "occupied_correct": 1025563,
+      "occupied_total": 1510395,
+      "exact_boards": 5304,
+      "turn_correct": 67661,
+      "castling_exact": 65854,
+      "ep_correct": 67524,
+      "ep_present_correct": 4072,
+      "ep_present_total": 4149,
+      "board_loss": 0.1660801562927997,
+      "square_accuracy": 0.8272012909757324,
+      "occupied_square_accuracy": 0.6790031746662297,
+      "exact_board_accuracy": 0.07838964263545269,
+      "turn_accuracy": 0.9999852206556117,
+      "castling_exact_accuracy": 0.9732789453459845,
+      "en_passant_accuracy": 0.997960450474417,
+      "en_passant_present_accuracy": 0.9814413111593155
+    },
+    "baseline": {
+      "positions": 67662,
+      "validation_loss": 3.717259498517938,
+      "legal": 57807,
+      "correct": 15281,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          14130,
+          14187
+        ],
+        "later (ply 21+)": [
+          43677,
+          53475
+        ]
+      }
+    }
+  },
+  "four_heads": {
+    "raw_legality": 0.8598031391327481,
+    "exact_move_accuracy": 0.22947888031686914,
+    "gm_validation_loss": 3.682922965406029,
+    "board": {
+      "positions": 67662,
+      "squares_correct": 3579587,
+      "occupied_correct": 1025893,
+      "occupied_total": 1510395,
+      "exact_boards": 5242,
+      "turn_correct": 67661,
+      "castling_exact": 65793,
+      "ep_correct": 67509,
+      "ep_present_correct": 4060,
+      "ep_present_total": 4149,
+      "board_loss": 0.16655719512111436,
+      "square_accuracy": 0.8266242037628211,
+      "occupied_square_accuracy": 0.6792216605589928,
+      "exact_board_accuracy": 0.07747332328337915,
+      "turn_accuracy": 0.9999852206556117,
+      "castling_exact_accuracy": 0.9723774053382992,
+      "en_passant_accuracy": 0.9977387603085928,
+      "en_passant_present_accuracy": 0.9785490479633646
+    },
+    "baseline": {
+      "positions": 67662,
+      "validation_loss": 4.438401977957618,
+      "legal": 49319,
+      "correct": 12790,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          14053,
+          14187
+        ],
+        "later (ply 21+)": [
+          35266,
+          53475
+        ]
+      }
+    }
+  },
+  "four_minus_one_percentage_points": {
+    "raw_legality": 0.14188170612752238,
+    "exact_move_accuracy": 0.11971268954509007
+  }
+}

@@ -2,6 +2,27 @@
 
 A learning project to build a chess-playing language model from scratch.
 
+## Current model and experiment status
+
+The selected model is the **pre-Stockfish king-safety checkpoint**:
+`checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt`.
+Its weights and AdamW state remain local and unchanged.
+
+- SHA256: `db6b039dca9ba88cd1851a8f0e96253e203317a855e79548b328c64079c4c938`
+- History-only input, existing UCI tokenizer, six layers, one head per layer,
+  2,451,834 parameters.
+- Original benchmark raw legality: **94.39%**; exact recorded winner move:
+  **21.27%**. This is not 100% legality.
+- The 20K Stockfish-teacher, three-epoch SFT pilot is **rejected**:
+  raw legality fell to **88.40%**, without convincing move-quality or playing
+  strength gains. Do not use its final checkpoint as the selected model.
+
+See [experiment results and rollback details](reports/EXPERIMENTS.md).
+Code, tests, lightweight experiment records, and local match results are
+versioned; model weights, optimizer tensors, and prepared datasets are not.
+Commands below require those local artifacts and record historical runs,
+not an instruction to resume the rejected pilot.
+
 ## First data pipeline
 
 This first step reads real games and shows how to turn their moves into
@@ -225,7 +246,284 @@ sets. The original validation file is copied unchanged. This preserves
 comparability with the first checkpoint but does not evaluate generalization
 to new 2026 games; retain a separate new holdout if that is needed.
 
+## Original model: joint GM and legality training
+
+`train_joint.py` continues a normal history-only checkpoint, including its
+AdamW state. The architecture, vocabulary, input history, and single move
+output head are unchanged. Python-chess replays training games to label every
+legal move at winner-target positions; board states are never model inputs.
+
+The loss is GM cross entropy plus `--legality-weight` (default 1) times
+`-log(sum of predicted probabilities of all legal moves)`. This encourages
+less probability on all illegal moves, not just a sampled negative. It is
+not a separate classifier or an extra attention layer. Losing-side positions,
+EOS, and padding remain unsupervised, matching the original winner-only task.
+
+```sh
+python train_joint.py --resume /path/to/original/epoch-4.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/history_joint_v1 --epochs 5
+```
+
+Every epoch is evaluated on the **full original validation games** with the
+existing unfiltered evaluator. Reports include a freshly measured starting
+baseline, dataset hash, both training loss components, raw legality, and exact
+recorded-move accuracy. Training stops on both targets or the requested epoch
+budget, and refuses models at one billion parameters. No existing checkpoint
+is overwritten. New checkpoints remain compatible with `play.py`,
+`evaluate.py`, and normal history-only training.
+
+### Auxiliary board tracking, still from move history
+
+For legality supervision at **both players' turns**, pass
+`--legality-both-sides` to `train_joint.py`. GM imitation targets remain
+winner-only. The legality term averages over both sides separately from the
+winner-only cross entropy; its weight remains 1.0 by default. Final EOS,
+padding, and positions with no legal moves are excluded from legality loss.
+The original GM benchmark remains unchanged (winner-target positions only).
+Tests verify that loser positions receive legality gradients but no imitation
+gradients. Checkpoint metadata records the supervision scope and label counts.
+
+Pass `--board-weight 1.0` to `train_joint.py` to add board reconstruction:
+
+```sh
+python train_joint.py --resume checkpoints/history_joint_v2/epoch-5.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/history_board_tracking_v1 --epochs 5 --legality-weight 1.0 --board-weight 1.0
+```
+
+This keeps the original move-history inputs, six shared blocks, and move
+output head. Auxiliary readouts predict each square's piece/empty label, turn,
+four castling rights, and en passant square from the hidden representation
+before each supervised winner move. Python-chess labels are **targets only**;
+no board state or future moves are supplied as inputs. All three losses train
+the shared layers together. Square loss balances occupied and empty squares;
+the board loss averages piece, turn, castling, and en passant losses.
+
+Existing AdamW state is retained; new readouts acquire fresh moments on their
+first update. Checkpoints set `config.board_tracking=true` and remain usable
+with the existing `evaluate.py` and `play.py` (auxiliary outputs are not used
+to select or filter moves). Tests verify identical move logits immediately
+after attaching readouts, gradients into shared layers, target alignment,
+and optimizer/checkpoint round trips.
+
+Every epoch reruns the unchanged full GM validation benchmark, plus board
+reconstruction on those same winner positions. Reports distinguish overall
+square accuracy, occupied-square accuracy, exact 64-square board accuracy,
+turn, exact castling rights, and en passant (including a separate score when
+an en passant square exists). High empty-square or side-to-move accuracy alone
+is not evidence of reliable board tracking. Better reconstruction does not
+guarantee improved next-move legality or recorded-move accuracy.
+
+### Board readout diagnostic and targeted joint training
+
+```sh
+python run_board_tracking_plan.py --resume checkpoints/gm_im_100k_joint/both_sides_legality_v1/epoch-2.pt --data data/prepared_gm_im_1m --output checkpoints/board_tracking_plan_v1
+```
+
+Stage 1 updates only existing board readouts for one epoch, freezing the shared
+transformer and move output. Dropout is disabled for this stage; non-board
+weights and the move benchmark are verified unchanged after training. Existing
+AdamW state is retained, including untouched state for frozen parameters.
+Stage 2 trains all parameters for two epochs with GM weight 0.25, legality
+weight 1.0, and board weight 1.0. Legality and board supervision cover both
+players; recorded-move imitation remains winner-only.
+
+Board targets are the state **after consuming the current input move**, not
+after the move being predicted. EOS/padding are excluded. Occupied/empty square
+losses are balanced; squares changed by the last move get 2x weight within
+those losses (including captures, en passant, castling, and promotions).
+No history is truncated or board given as input. Full-game training includes
+all eligible later positions; report denominators expose their coverage.
+
+Every epoch reruns the original GM benchmark and board reconstruction by
+history length/check status. The frozen phase measures readout recovery, not
+a universal test of all knowledge contained in hidden states. All checkpoints
+are retained. These are bounded experiments, not a promise of 100% raw legality.
+
+### Overnight legality ablation
+
+```sh
+python run_legality_overnight.py --resume checkpoints/board_tracking_plan_v2/joint/epoch-2.pt --data data/prepared_gm_im_1m --exercise-data data/prepared_legality_exercises_v1 --output checkpoints/legality_overnight_v1 --epochs 2
+```
+
+The runner refreshes illegal-move diagnostics and compares control, ranking,
+exercise, and combined arms. All start from the same checkpoint/AdamW state,
+run two epochs with the same sample count, shuffle indices, batch size, and
+learning rate, and keep GM/legality/board weights 0.25/1/1. Ranking arms add
+0.25 times `relu(0.5 + max_illegal_logit - max_legal_logit)` at both players'
+turns. No inference masks are used.
+
+Exercise arms replace 10% of full histories with legal training-only branches
+from check or later-game positions. Branches favor checks and captures.
+Recorded prefix winner moves retain imitation supervision; generated moves
+receive only legality/board supervision, never invented expert targets.
+All generated histories are replay-audited, and held-out bytes remain unchanged.
+
+This matches **optimizer updates**, not token counts or FLOPs (curriculum
+histories have different lengths). It is a single-seed development experiment,
+not statistical proof or a guarantee of 100% raw legality.
+Per-arm checkpoints, refreshed errors, history-length/check-status metrics,
+and a separate online holdout are saved. `RESULTS.md` and `comparison.json`
+contain final-epoch comparisons; `completed_arms.json` preserves partial results.
+
+### King-safety exercises
+
+```sh
+python run_legality_overnight.py --king-safety --resume checkpoints/legality_overnight_v1/combined/epoch-2.pt --data data/prepared_gm_im_1m --exercise-data data/prepared_king_safety_v1 --output checkpoints/king_safety_comparison_v1 --epochs 2
+```
+
+Two arms start from the same checkpoint/AdamW state, with the same ranking,
+board, legality and winner-imitation losses. The control uses regular games;
+the experiment replaces 10% with training-only legal continuations emphasizing
+checks. Legal check responses are sampled across king moves, captures, and
+blocks. Generated histories include audited illegal candidate moves that have
+valid piece geometry but move the king into check, fail to escape check, or
+expose the king. These candidates are metadata for audit; actual supervision
+continues to use complete legal-move sets, never illegal history inputs.
+Generated moves are not labeled expert imitation targets.
+
+Both arms receive two epochs with equal optimizer updates and shuffle order,
+not exactly equal token/FLOP budgets. Original and online validation stay
+separate and unchanged. `RESULTS.md` compares unfiltered overall/in-check
+legality, history-length buckets, GM exact accuracy, and board reconstruction.
+
+### Matched one-head / four-head continuation
+
+```sh
+python compare_attention_heads.py --resume checkpoints/history_board_tracking_v2/epoch-5.pt --data /path/to/prepared_clean_2022_2026 --output checkpoints/attention_heads_comparison_v1 --epochs 5
+```
+
+Both arms start from exactly the same checkpoint tensors and AdamW state.
+The four-head arm splits existing Q/K/V projection channels into four groups
+and scales each attention dot product by sqrt(32), instead of sqrt(128).
+Output vectors are concatenated and use the existing output projection.
+This changes behavior immediately but does not add parameters.
+
+Each arm gets five epochs with the same learning rate, batch size, loss
+weights, and epoch batch order. Shuffling uses a separate generator so
+different attention dropout shapes cannot alter the data order. The runner
+checks data/checkpoint hashes, parameter counts, and per-epoch order hashes.
+It runs sequentially on the GPU and writes `comparison.json` at completion.
+
+The primary comparison is final-epoch unfiltered GM legality and exact move
+accuracy, not separately cherry-picked best epochs. Pre-training and board
+reconstruction metrics are reported too. This is a single matched-seed
+conversion/continuation experiment, not a comparison of architectures trained
+from scratch or statistical proof of superiority. Old checkpoints default to
+one head and retain their original attention calculation.
+
+### Larger Lichess GM/IM-winner corpus
+
+`fetch_titled_corpus.py` collects public Lichess player PGN exports sequentially
+with HTTP-rate-limit backoff, resumable pages, and SQLite deduplication. It
+discovers GM/IM accounts from standard-speed leaderboards (a biased account
+sample, not all titled players). Only decisive standard games whose **winner**
+has a GM or IM title tag are accepted; opponents need not be titled. Rated
+bullet, blitz, rapid, and classical games are included, not ultrabullet.
+
+```sh
+python fetch_titled_corpus.py --output data/prepared_gm_im_1m --base-data /path/to/prepared_clean_2022_2026 --target 1000000 --resume-model checkpoints/attention_heads_comparison_v1/heads-1/epoch-5.pt --training-output checkpoints/gm_im_1m_winner_only/epoch-1.pt
+```
+
+It targets approximately one million new **training** games (finishes the
+current export page), excludes all prior training/validation move histories,
+rejects parser/result conflicts and over-context games, and reserves about
+1% of new histories for `new_validation.jsonl`. Conflicting duplicate winners
+are excluded from the new corpus. The original benchmark is copied byte-for-byte
+to `validation.jsonl`. Title tags are source labels, not an independent
+verification of playing strength.
+
+After collection, the optional training command continues the selected
+one-head checkpoint and optimizer for **one full winner-only imitation epoch**,
+with no auxiliary legality or board losses. Auxiliary board readouts remain
+present but are not trained. Before/after original and new-holdout benchmarks
+and original-holdout board tracking are saved next to the new checkpoint.
+Raw exports and collection metadata remain local; no dataset is uploaded.
+Collection can take many hours; interrupted runs can reuse the same directory
+and matching arguments. Inspect `collection_progress.json` for actual counts.
+
+## Earlier board legality experiment (separate input experiment)
+
+`prepare_legality.py` replays the existing GM training/validation games with
+python-chess and samples up to eight winner-to-move positions per game.
+Each position has 64 fixed-order square tokens (a1..h8), turn, castling rights,
+en passant square, and a final query token. Every vocabulary move is labeled:
+legal moves are positive, all remaining tokens are negative.
+Validation board states take precedence; identical encoded states are excluded
+from training, including transpositions. Game splits are never mixed.
+
+```sh
+python prepare_legality.py --source /path/to/prepared_clean_2022_2026 --output data/board_legality_v1
+python train_legality.py --data data/board_legality_v1 --initialize-from /path/to/epoch-4.pt --output checkpoints/board_legality_v1 --legality-epochs 5 --gm-epochs 2
+```
+
+The experimental adapter copies the six-layer checkpoint's transformer and
+move head, adds board embeddings and a separate legality head, and explicitly
+starts fresh AdamW state for this new input/task. Original checkpoints remain
+unchanged. Five legality epochs precede two GM imitation epochs that retain
+the auxiliary legality loss. Positive and negative labels have equal aggregate
+weight per position, preventing the mostly-illegal vocabulary from dominating.
+
+Reports include legal precision/recall, illegal recall, legality-head top-move
+legality, and the separate GM head's **unfiltered** legality/exact accuracy.
+No legal-move filtering is used. Metrics are on sampled, state-deduplicated
+board positions, not the original full history-only validation benchmark.
+Full board-conditioned validation is needed before claiming the overall goals.
+Checkpoints use a new `board-legality-v1` format and cannot be passed directly
+to the existing history-only `play.py` or `continue_training.py`.
+Learning legality does not guarantee perfect move generation or 80% imitation.
+
 ## Play locally
+
+### Stockfish teacher pilot (20K positions, unchanged model)
+
+```sh
+python run_stockfish_pilot.py --resume checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt --source-data data/prepared_gm_im_1m --teacher-data data/prepared_stockfish_teacher_20k --output checkpoints/stockfish_teacher_20k_v1
+```
+
+The pilot labels one position from each of 20,000 distinct training games,
+roughly balancing early/middle/later history lengths, with Stockfish 19 at
+full strength, one thread, 50,000 nodes, MultiPV 5. Training positions exclude
+every board state found in the original or online holdout histories. Another
+500 positions from distinct online-holdout games are engine-labeled for
+evaluation only. No board state becomes a model input.
+
+Each example contains history plus an appended teacher-best move. The causal
+prediction *before* that move cannot see it; that is the only imitation target.
+Three resumed epochs update the existing model and optimizer with weights:
+best-move CE 1, sparse soft-teacher CE 0.5, legality 1, board reconstruction 1,
+and illegal-top-score ranking 0.25. Soft labels are a heuristic softmax over
+top-five centipawn differences (temperature 150 cp), not calibrated win
+probabilities. No new parameters, layers, or attention heads are added.
+
+Original GM and held-out teacher agreement are evaluated each epoch. After
+training, a fixed-position before/after probe measures raw legality, teacher
+agreement, and engine-evaluated **filtered** move regret/blunder proxies.
+Search budgets are limited and the regret metric is approximate. Finally,
+the standard 100 raw/100 filtered local match suite runs. All artifacts,
+including `RESULTS.json`, are under the specified output directory; original
+checkpoints are untouched. Improvement is an experimental question, not a
+guaranteed Elo gain.
+
+### Local rough strength estimate
+
+```sh
+python estimate_strength.py --checkpoint checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt --engine /opt/homebrew/bin/stockfish --output reports/strength_estimate_v1
+```
+
+Runs 100 raw and 100 filtered games against five Stockfish UCI_Elo settings
+starting at the installed engine's supported minimum. Both modes use the same
+ten-opening suite and paired colors at each level. Raw illegal predictions
+forfeit; filtering chooses the highest-scoring legal move without search.
+The model remains unchanged. Opponent limits: one CPU thread, 16 MB hash,
+0.1 seconds/move. Games claim available repetition/50-move draws and cap at
+400 plies; capped draws are reported and can inflate estimated strength.
+
+`games.jsonl`, `games.pgn`, `progress.json`, and `results.json` retain individual
+results, forfeits, mode-specific scores and rough performance ratings.
+UCI_Elo is an approximate configured anchor, not an independently measured
+rating at this time control. Intervals are approximate and do not account for
+anchor calibration, repeated openings, or engine randomness. All-loss/all-win
+results yield a bound, not a fabricated finite rating. These are not official
+Lichess, Chess.com, or FIDE ratings. Smoke-test results on tiny samples or
+short caps must not be used to claim playing strength.
 
 After training a checkpoint, start the local board:
 

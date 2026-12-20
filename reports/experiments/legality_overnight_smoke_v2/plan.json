@@ -1,0 +1,21 @@
+{
+  "checkpoint": "checkpoints/board_tracking_plan_v2/joint/epoch-2.pt",
+  "checkpoint_sha256": "61285bc8357d88e4c427706c209671c63e114279b1d2b7cd8740c62e5da8e149",
+  "epochs_per_arm": 2,
+  "batch_size": 4,
+  "ranking_weight": 0.25,
+  "ranking_margin": 0.5,
+  "gm_weight": 0.25,
+  "legality_weight": 1.0,
+  "board_weight": 1.0,
+  "exercise_fraction": 0.1,
+  "arms": [
+    "control",
+    "ranking",
+    "exercises",
+    "combined"
+  ],
+  "comparison": "same initial tensors/AdamW, LR, game count, batch order and optimizer updates",
+  "limitation": "single seed; curriculum changes token counts and target distribution; not equal FLOPs",
+  "evaluation": "unfiltered original benchmark, check status, history length, and new online holdout"
+}

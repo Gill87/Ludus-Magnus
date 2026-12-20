@@ -1,0 +1,192 @@
+{
+  "checkpoint": "checkpoints/stockfish_teacher_20k_v1/training/epoch-3.pt",
+  "plan": {
+    "resume": "checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt",
+    "positions": 20000,
+    "held_out_teacher_positions": 500,
+    "epochs": 3,
+    "nodes_per_teacher_position": 50000,
+    "multipv": 5,
+    "loss_weights": {
+      "teacher_best_move": 1,
+      "teacher_soft_distribution": 0.5,
+      "legality": 1,
+      "board": 1,
+      "illegal_top_score": 0.25
+    },
+    "architecture": "unchanged history-only, six layers, one attention head per layer",
+    "target_policy": "Stockfish labels replace human imitation targets at selected positions",
+    "evaluations": "original GM benchmark, 500 teacher positions, paired move-quality probe and raw/filtered games"
+  },
+  "original_gm_before": {
+    "positions": 67662,
+    "validation_loss": 3.5388521221125147,
+    "legal": 63868,
+    "correct": 14394,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        14177,
+        14187
+      ],
+      "later (ply 21+)": [
+        49691,
+        53475
+      ]
+    }
+  },
+  "original_gm_after": {
+    "positions": 67662,
+    "validation_loss": 3.8449733619456534,
+    "legal": 59813,
+    "correct": 11810,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        14152,
+        14187
+      ],
+      "later (ply 21+)": [
+        45661,
+        53475
+      ]
+    }
+  },
+  "teacher_agreement_before": {
+    "positions": 500,
+    "validation_loss": 3.692776623725891,
+    "legal": 477,
+    "correct": 83,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        95,
+        95
+      ],
+      "later (ply 21+)": [
+        382,
+        405
+      ]
+    }
+  },
+  "teacher_agreement_after": {
+    "positions": 500,
+    "validation_loss": 3.9358097286224365,
+    "legal": 448,
+    "correct": 84,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        94,
+        95
+      ],
+      "later (ply 21+)": [
+        354,
+        405
+      ]
+    }
+  },
+  "quality": {
+    "before": {
+      "checkpoint": "checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt",
+      "positions": 500,
+      "raw_legality": 0.954,
+      "teacher_top1_accuracy": 0.166,
+      "filtered_mean_regret_cp": 592.61,
+      "filtered_median_regret_cp": 82.0,
+      "filtered_blunder_proxy_rate_200cp": 0.372
+    },
+    "after": {
+      "checkpoint": "checkpoints/stockfish_teacher_20k_v1/training/epoch-3.pt",
+      "positions": 500,
+      "raw_legality": 0.896,
+      "teacher_top1_accuracy": 0.168,
+      "filtered_mean_regret_cp": 560.458,
+      "filtered_median_regret_cp": 92.0,
+      "filtered_blunder_proxy_rate_200cp": 0.378
+    }
+  },
+  "matches": {
+    "raw": {
+      "games": 100,
+      "wins": 0,
+      "draws": 0,
+      "losses": 100,
+      "points": 0.0,
+      "score": 0.0,
+      "rough_performance_rating": null,
+      "rough_rating_interval": [
+        null,
+        935.8014640308268
+      ],
+      "interval_note": "Approximate score-based uncertainty; excludes unknown Stockfish calibration error. All-zero/all-one scores use a one-sided bound.",
+      "terminations": {
+        "model_illegal_move_forfeit": 97,
+        "checkmate": 3
+      },
+      "raw_illegal_model_turns": 97,
+      "model_turns": 1575,
+      "by_configured_opponent_elo": {
+        "1320": {
+          "games": 20,
+          "points": 0.0
+        },
+        "1520": {
+          "games": 20,
+          "points": 0.0
+        },
+        "1720": {
+          "games": 20,
+          "points": 0.0
+        },
+        "1920": {
+          "games": 20,
+          "points": 0.0
+        },
+        "2120": {
+          "games": 20,
+          "points": 0.0
+        }
+      }
+    },
+    "filtered": {
+      "games": 100,
+      "wins": 0,
+      "draws": 4,
+      "losses": 96,
+      "points": 2.0,
+      "score": 0.02,
+      "rough_performance_rating": 863.730254008487,
+      "rough_rating_interval": [
+        632.8147934605465,
+        1105.6134948558165
+      ],
+      "interval_note": "Approximate score-based uncertainty; excludes unknown Stockfish calibration error. All-zero/all-one scores use a one-sided bound.",
+      "terminations": {
+        "checkmate": 96,
+        "threefold_repetition": 4
+      },
+      "raw_illegal_model_turns": 632,
+      "model_turns": 2986,
+      "by_configured_opponent_elo": {
+        "1320": {
+          "games": 20,
+          "points": 1.5
+        },
+        "1520": {
+          "games": 20,
+          "points": 0.0
+        },
+        "1720": {
+          "games": 20,
+          "points": 0.5
+        },
+        "1920": {
+          "games": 20,
+          "points": 0.0
+        },
+        "2120": {
+          "games": 20,
+          "points": 0.0
+        }
+      }
+    }
+  },
+  "rating_caveat": "UCI_Elo values are configured anchors, not verified opponent ratings at this time control. No official Elo claim."
+}

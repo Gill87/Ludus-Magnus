@@ -1,0 +1,25 @@
+{
+  "checkpoint": "checkpoints/stockfish_teacher_20k_v1/training/epoch-3.pt",
+  "checkpoint_sha256": "50bb2599c3ce25cc488b44242df8a9cca10629eaaedb1772aa57ba6427dda6b9",
+  "engine": {
+    "name": "Stockfish 19",
+    "author": "the Stockfish developers (see AUTHORS file)"
+  },
+  "engine_path": "/opt/homebrew/bin/stockfish",
+  "configured_elo_levels": [
+    1320,
+    1520,
+    1720,
+    1920,
+    2120
+  ],
+  "games_per_mode": 100,
+  "engine_seconds_per_move": 0.1,
+  "model_policy": "deterministic argmax; no search",
+  "device": "mps",
+  "max_plies": 400,
+  "draw_claims": "claim threefold/50-move draw whenever available",
+  "cap_note": "Games reaching the ply limit are adjudicated draws; inspect this count because it can inflate estimated strength.",
+  "opening_policy": "paired colors, same opening suite in both modes; repeated across anchor levels",
+  "warning": "UCI_Elo values are configured anchors, not verified opponent ratings at this time control. No official Elo claim."
+}

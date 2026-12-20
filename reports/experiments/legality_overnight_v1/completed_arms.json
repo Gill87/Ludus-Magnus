@@ -1,0 +1,78 @@
+{
+  "control": {
+    "checkpoint": "checkpoints/legality_overnight_v1/control/epoch-2.pt",
+    "metrics": {
+      "positions": 67662,
+      "validation_loss": 3.5555804893847935,
+      "legal": 63484,
+      "correct": 14867,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          14176,
+          14187
+        ],
+        "later (ply 21+)": [
+          49308,
+          53475
+        ]
+      }
+    }
+  },
+  "ranking": {
+    "checkpoint": "checkpoints/legality_overnight_v1/ranking/epoch-2.pt",
+    "metrics": {
+      "positions": 67662,
+      "validation_loss": 3.581212770286642,
+      "legal": 63804,
+      "correct": 14548,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          14177,
+          14187
+        ],
+        "later (ply 21+)": [
+          49627,
+          53475
+        ]
+      }
+    }
+  },
+  "exercises": {
+    "checkpoint": "checkpoints/legality_overnight_v1/exercises/epoch-2.pt",
+    "metrics": {
+      "positions": 67662,
+      "validation_loss": 3.561148664212834,
+      "legal": 63506,
+      "correct": 14868,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          14174,
+          14187
+        ],
+        "later (ply 21+)": [
+          49332,
+          53475
+        ]
+      }
+    }
+  },
+  "combined": {
+    "checkpoint": "checkpoints/legality_overnight_v1/combined/epoch-2.pt",
+    "metrics": {
+      "positions": 67662,
+      "validation_loss": 3.589390792050612,
+      "legal": 63835,
+      "correct": 14541,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          14177,
+          14187
+        ],
+        "later (ply 21+)": [
+          49658,
+          53475
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "format": "history-joint-v1",
+  "starting_checkpoint": "checkpoints/gm_im_100k_joint/next-two-epochs/epoch-2.pt",
+  "data": "data/prepared_gm_im_1m",
+  "parameters": 2451834,
+  "move_architecture_unchanged": true,
+  "board_weight": 0.0,
+  "auxiliary_board_readouts": false,
+  "attention_heads": 1,
+  "batch_size": 4,
+  "epoch_budget": 2,
+  "training_sha256": "1593859a1850e94c54ceaa86afbd91032418e3d2fcbeb88c4be134d05fb03e52",
+  "optimizer_state_restored": true,
+  "legality_weight": 1.0,
+  "legality_scope": "both players, before recorded moves",
+  "loss": "GM cross entropy + weight * negative log total legal probability mass",
+  "input": "original move history only",
+  "legal_move_filtering": false,
+  "validation_sha256": "2db6c9244492df93e51de697fc943e50d6390bee4a8cde2c9701a670dc5db20c",
+  "training_games": 100774,
+  "validation_games": 1419,
+  "labeled_winner_positions": 4183285,
+  "labeled_legality_positions": 8317435,
+  "learning_rate": 0.0001,
+  "baseline": {
+    "positions": 67662,
+    "validation_loss": 3.488230271004104,
+    "legal": 59811,
+    "correct": 15501,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        14151,
+        14187
+      ],
+      "later (ply 21+)": [
+        45660,
+        53475
+      ]
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "checkpoint": "checkpoints/gm_im_100k_joint/both_sides_legality_v1/epoch-1.pt",
+      "data": "data/prepared_gm_im_1m",
+      "full_epoch": true,
+      "seed": 461566,
+      "batch_order_sha256": "121b289671e359bae8ea3d97cc68d98cc90067462aeab82ab5f7377d0d021a13",
+      "resumed_from": "checkpoints/gm_im_100k_joint/next-two-epochs/epoch-2.pt",
+      "optimizer_restarted": false,
+      "legality_weight": 1.0,
+      "validation_metrics": {
+        "positions": 67662,
+        "validation_loss": 3.451777081214576,
+        "legal": 60053,
+        "correct": 15346,
+        "buckets": {
+          "opening (plies 1\u201320)": [
+            14163,
+            14187
+          ],
+          "later (ply 21+)": [
+            45890,
+            53475
+          ]
+        }
+      },
+      "legality_both_sides": true,
+      "validation_loss": 3.451777081214576,
+      "training_joint_loss": 3.717895323966427,
+      "training_gm_loss": 3.268968410755206,
+      "training_legality_penalty": 0.44901615451298843,
+      "board_weight": 0.0,
+      "training_board_loss": 0.0,
+      "board_validation": null
+    },
+    {
+      "epoch": 2,
+      "checkpoint": "checkpoints/gm_im_100k_joint/both_sides_legality_v1/epoch-2.pt",
+      "data": "data/prepared_gm_im_1m",
+      "full_epoch": true,
+      "seed": 486760,
+      "batch_order_sha256": "923daa24367866b422cdd94d14cb19ccd1274e41b3326683f10b84a96763296a",
+      "resumed_from": "checkpoints/gm_im_100k_joint/next-two-epochs/epoch-2.pt",
+      "optimizer_restarted": false,
+      "legality_weight": 1.0,
+      "validation_metrics": {
+        "positions": 67662,
+        "validation_loss": 3.4290073718727543,
+        "legal": 60154,
+        "correct": 15229,
+        "buckets": {
+          "opening (plies 1\u201320)": [
+            14155,
+            14187
+          ],
+          "later (ply 21+)": [
+            45999,
+            53475
+          ]
+        }
+      },
+      "legality_both_sides": true,
+      "validation_loss": 3.4290073718727543,
+      "training_joint_loss": 3.6498263040691854,
+      "training_gm_loss": 3.2194323527233863,
+      "training_legality_penalty": 0.4304779987403404,
+      "board_weight": 0.0,
+      "training_board_loss": 0.0,
+      "board_validation": null
+    }
+  ],
+  "stopped_reason": "Finished requested epoch budget; assess metrics before further training"
+}

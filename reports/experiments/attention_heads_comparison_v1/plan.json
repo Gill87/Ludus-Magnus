@@ -1,0 +1,12 @@
+{
+  "starting_checkpoint": "/Users/gurigill/new-worktree/checkpoints/history_board_tracking_v2/epoch-5.pt",
+  "checkpoint_sha256": "4cb31e0bdc91affb7493660b83c0a5061831a5bf3e3921a807e8709af239de39",
+  "heads": [
+    1,
+    4
+  ],
+  "epochs_per_arm": 5,
+  "primary_endpoint": "Final epoch, same full original held-out winner positions; no filtering",
+  "controls": "Identical starting tensors/AdamW state, data order, LR, batch size and three loss weights",
+  "limitation": "Single matched-seed continuation experiment; not architecture-from-scratch comparison"
+}

@@ -1,0 +1,78 @@
+{
+  "control": {
+    "checkpoint": "checkpoints/legality_overnight_smoke_v2/control/epoch-2.pt",
+    "metrics": {
+      "positions": 64,
+      "validation_loss": 3.226266622543335,
+      "legal": 64,
+      "correct": 21,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          20,
+          20
+        ],
+        "later (ply 21+)": [
+          44,
+          44
+        ]
+      }
+    }
+  },
+  "ranking": {
+    "checkpoint": "checkpoints/legality_overnight_smoke_v2/ranking/epoch-2.pt",
+    "metrics": {
+      "positions": 64,
+      "validation_loss": 3.226625919342041,
+      "legal": 64,
+      "correct": 21,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          20,
+          20
+        ],
+        "later (ply 21+)": [
+          44,
+          44
+        ]
+      }
+    }
+  },
+  "exercises": {
+    "checkpoint": "checkpoints/legality_overnight_smoke_v2/exercises/epoch-2.pt",
+    "metrics": {
+      "positions": 64,
+      "validation_loss": 3.233445644378662,
+      "legal": 64,
+      "correct": 21,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          20,
+          20
+        ],
+        "later (ply 21+)": [
+          44,
+          44
+        ]
+      }
+    }
+  },
+  "combined": {
+    "checkpoint": "checkpoints/legality_overnight_smoke_v2/combined/epoch-2.pt",
+    "metrics": {
+      "positions": 64,
+      "validation_loss": 3.233461856842041,
+      "legal": 64,
+      "correct": 21,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          20,
+          20
+        ],
+        "later (ply 21+)": [
+          44,
+          44
+        ]
+      }
+    }
+  }
+}

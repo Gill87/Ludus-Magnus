@@ -1,0 +1,47 @@
+{
+  "note": "Centipawn regret is a limited-search proxy, not a proven move value. Filtered choice quality and unfiltered legality reported separately.",
+  "models": {
+    "before": {
+      "checkpoint": "checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt",
+      "positions": 1,
+      "raw_legality": 1.0,
+      "teacher_top1_accuracy": 1.0,
+      "filtered_mean_regret_cp": 0,
+      "filtered_median_regret_cp": 0,
+      "filtered_blunder_proxy_rate_200cp": 0.0,
+      "examples": [
+        {
+          "game_id": "51d9bef05ca11256847fb54ae56ca303848f140fa0798618336d40b1aad4fdfd",
+          "raw_prediction": "d4d5",
+          "raw_legal": true,
+          "raw_matches_teacher_best": true,
+          "filtered_move": "d4d5",
+          "filtered_regret_cp": 0,
+          "teacher_reference_cp": 28,
+          "candidate_cp": 70
+        }
+      ]
+    },
+    "after": {
+      "checkpoint": "checkpoints/stockfish_teacher_smoke/training/epoch-1.pt",
+      "positions": 1,
+      "raw_legality": 1.0,
+      "teacher_top1_accuracy": 1.0,
+      "filtered_mean_regret_cp": 0,
+      "filtered_median_regret_cp": 0,
+      "filtered_blunder_proxy_rate_200cp": 0.0,
+      "examples": [
+        {
+          "game_id": "51d9bef05ca11256847fb54ae56ca303848f140fa0798618336d40b1aad4fdfd",
+          "raw_prediction": "d4d5",
+          "raw_legal": true,
+          "raw_matches_teacher_best": true,
+          "filtered_move": "d4d5",
+          "filtered_regret_cp": 0,
+          "teacher_reference_cp": 28,
+          "candidate_cp": 70
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "format": "history-joint-v1",
+  "starting_checkpoint": "checkpoints/history_board_tracking_v2/epoch-5.pt",
+  "data": "/Users/gurigill/chess-llm/data/prepared_clean_2022_2026",
+  "parameters": 2451834,
+  "move_architecture_unchanged": true,
+  "board_weight": 1.0,
+  "auxiliary_board_readouts": true,
+  "attention_heads": 1,
+  "batch_size": 4,
+  "epoch_budget": 5,
+  "training_sha256": "7e242fa96d17fb40b31dedc82267031e2281f538330e793a399c497d4203eaf6",
+  "optimizer_state_restored": true,
+  "legality_weight": 1.0,
+  "loss": "GM cross entropy + weight * negative log total legal probability mass",
+  "input": "original move history only",
+  "legal_move_filtering": false,
+  "validation_sha256": "2db6c9244492df93e51de697fc943e50d6390bee4a8cde2c9701a670dc5db20c",
+  "training_games": 27592,
+  "validation_games": 1419,
+  "labeled_winner_positions": 1308101,
+  "learning_rate": 0.0001,
+  "baseline": {
+    "positions": 67662,
+    "validation_loss": 3.717259498517938,
+    "legal": 57807,
+    "correct": 15281,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        14130,
+        14187
+      ],
+      "later (ply 21+)": [
+        43677,
+        53475
+      ]
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "checkpoint": "checkpoints/attention_heads_comparison_v1/heads-1/epoch-1.pt",
+      "data": "/Users/gurigill/chess-llm/data/prepared_clean_2022_2026",
+      "full_epoch": true,
+      "seed": 351494,
+      "batch_order_sha256": "5995e777b2b35e435eb406f56c035b1bf7b15cd58c61cc19c984b204f0d417ce",
+      "resumed_from": "checkpoints/history_board_tracking_v2/epoch-5.pt",
+      "optimizer_restarted": false,
+      "legality_weight": 1.0,
+      "validation_metrics": {
+        "positions": 67662,
+        "validation_loss": 3.7063218031318295,
+        "legal": 57854,
+        "correct": 15320,
+        "buckets": {
+          "opening (plies 1\u201320)": [
+            14126,
+            14187
+          ],
+          "later (ply 21+)": [
+            43728,
+            53475
+          ]
+        }
+      },
+      "validation_loss": 3.7063218031318295,
+      "training_joint_loss": 3.9721465408221297,
+      "training_gm_loss": 3.332859556449831,
+      "training_legality_penalty": 0.4647970710342176,
+      "board_weight": 1.0,
+      "training_board_loss": 0.17448990883931417,
+      "board_validation": {
+        "positions": 67662,
+        "squares_correct": 3567954,
+        "occupied_correct": 1024472,
+        "occupied_total": 1510395,
+        "exact_boards": 5148,
+        "turn_correct": 67661,
+        "castling_exact": 65659,
+        "ep_correct": 67531,
+        "ep_present_correct": 4082,
+        "ep_present_total": 4149,
+        "board_loss": 0.1690650423285893,
+        "square_accuracy": 0.8239378269929946,
+        "occupied_square_accuracy": 0.6782808470631855,
+        "exact_board_accuracy": 0.07608406491088056,
+        "turn_accuracy": 0.9999852206556117,
+        "castling_exact_accuracy": 0.9703969731902693,
+        "en_passant_accuracy": 0.9980639058851349,
+        "en_passant_present_accuracy": 0.9838515304892745
+      }
+    },
+    {
+      "epoch": 2,
+      "checkpoint": "checkpoints/attention_heads_comparison_v1/heads-1/epoch-2.pt",
+      "data": "/Users/gurigill/chess-llm/data/prepared_clean_2022_2026",
+      "full_epoch": true,
+      "seed": 358392,
+      "batch_order_sha256": "557eb10f9950b6a9c967d2ce05e0f9608733670502a0e090427cb2d41ffb63f6",
+      "resumed_from": "checkpoints/history_board_tracking_v2/epoch-5.pt",
+      "optimizer_restarted": false,
+      "legality_weight": 1.0,
+      "validation_metrics": {
+        "positions": 67662,
+        "validation_loss": 3.7004824958005877,
+        "legal": 57959,
+        "correct": 15323,
+        "buckets": {
+          "opening (plies 1\u201320)": [
+            14129,
+            14187
+          ],
+          "later (ply 21+)": [
+            43830,
+            53475
+          ]
+        }
+      },
+      "validation_loss": 3.7004824958005877,
+      "training_joint_loss": 3.954483256303585,
+      "training_gm_loss": 3.3202801116463436,
+      "training_legality_penalty": 0.46043829546585097,
+      "board_weight": 1.0,
+      "training_board_loss": 0.1737648467168383,
+      "board_validation": {
+        "positions": 67662,
+        "squares_correct": 3575294,
+        "occupied_correct": 1020982,
+        "occupied_total": 1510395,
+        "exact_boards": 5241,
+        "turn_correct": 67661,
+        "castling_exact": 65703,
+        "ep_correct": 67525,
+        "ep_present_correct": 4083,
+        "ep_present_total": 4149,
+        "board_loss": 0.1679832031236536,
+        "square_accuracy": 0.8256328330525258,
+        "occupied_square_accuracy": 0.6759701932275994,
+        "exact_board_accuracy": 0.07745854393899086,
+        "turn_accuracy": 0.9999852206556117,
+        "castling_exact_accuracy": 0.9710472643433538,
+        "en_passant_accuracy": 0.9979752298188053,
+        "en_passant_present_accuracy": 0.9840925524222705
+      }
+    },
+    {
+      "epoch": 3,
+      "checkpoint": "checkpoints/attention_heads_comparison_v1/heads-1/epoch-3.pt",
+      "data": "/Users/gurigill/chess-llm/data/prepared_clean_2022_2026",
+      "full_epoch": true,
+      "seed": 365290,
+      "batch_order_sha256": "618fa5ea3f02f479f71db5d61bc18b21cba0453645c9f585b63e94afd47033aa",
+      "resumed_from": "checkpoints/history_board_tracking_v2/epoch-5.pt",
+      "optimizer_restarted": false,
+      "legality_weight": 1.0,
+      "validation_metrics": {
+        "positions": 67662,
+        "validation_loss": 3.694461109995444,
+        "legal": 58043,
+        "correct": 15424,
+        "buckets": {
+          "opening (plies 1\u201320)": [
+            14140,
+            14187
+          ],
+          "later (ply 21+)": [
+            43903,
+            53475
+          ]
+        }
+      },
+      "validation_loss": 3.694461109995444,
+      "training_joint_loss": 3.9356685140362027,
+      "training_gm_loss": 3.306707575702709,
+      "training_legality_penalty": 0.4559119819779821,
+      "board_weight": 1.0,
+      "training_board_loss": 0.17304896023857624,
+      "board_validation": {
+        "positions": 67662,
+        "squares_correct": 3579048,
+        "occupied_correct": 1020494,
+        "occupied_total": 1510395,
+        "exact_boards": 5329,
+        "turn_correct": 67662,
+        "castling_exact": 65738,
+        "ep_correct": 67524,
+        "ep_present_correct": 4077,
+        "ep_present_total": 4149,
+        "board_loss": 0.16735785114697688,
+        "square_accuracy": 0.826499733971801,
+        "occupied_square_accuracy": 0.6756470989376951,
+        "exact_board_accuracy": 0.07875912624515977,
+        "turn_accuracy": 1.0,
+        "castling_exact_accuracy": 0.9715645413969436,
+        "en_passant_accuracy": 0.997960450474417,
+        "en_passant_present_accuracy": 0.982646420824295
+      }
+    },
+    {
+      "epoch": 4,
+      "checkpoint": "checkpoints/attention_heads_comparison_v1/heads-1/epoch-4.pt",
+      "data": "/Users/gurigill/chess-llm/data/prepared_clean_2022_2026",
+      "full_epoch": true,
+      "seed": 372188,
+      "batch_order_sha256": "567b5ea5bbbd6596ee737f62577f15527a7e2fae10690e0162a9d3ea94c26c4f",
+      "resumed_from": "checkpoints/history_board_tracking_v2/epoch-5.pt",
+      "optimizer_restarted": false,
+      "legality_weight": 1.0,
+      "validation_metrics": {
+        "positions": 67662,
+        "validation_loss": 3.690326389498681,
+        "legal": 57984,
+        "correct": 15436,
+        "buckets": {
+          "opening (plies 1\u201320)": [
+            14128,
+            14187
+          ],
+          "later (ply 21+)": [
+            43856,
+            53475
+          ]
+        }
+      },
+      "validation_loss": 3.690326389498681,
+      "training_joint_loss": 3.919037045373772,
+      "training_gm_loss": 3.2945749403921964,
+      "training_legality_penalty": 0.4522472942046653,
+      "board_weight": 1.0,
+      "training_board_loss": 0.17221480838499184,
+      "board_validation": {
+        "positions": 67662,
+        "squares_correct": 3583249,
+        "occupied_correct": 1021278,
+        "occupied_total": 1510395,
+        "exact_boards": 5257,
+        "turn_correct": 67662,
+        "castling_exact": 65821,
+        "ep_correct": 67524,
+        "ep_present_correct": 4068,
+        "ep_present_total": 4149,
+        "board_loss": 0.16655663398355805,
+        "square_accuracy": 0.8274698593745381,
+        "occupied_square_accuracy": 0.6761661684526233,
+        "exact_board_accuracy": 0.07769501344920339,
+        "turn_accuracy": 1.0,
+        "castling_exact_accuracy": 0.9727912269811712,
+        "en_passant_accuracy": 0.997960450474417,
+        "en_passant_present_accuracy": 0.9804772234273319
+      }
+    },
+    {
+      "epoch": 5,
+      "checkpoint": "checkpoints/attention_heads_comparison_v1/heads-1/epoch-5.pt",
+      "data": "/Users/gurigill/chess-llm/data/prepared_clean_2022_2026",
+      "full_epoch": true,
+      "seed": 379086,
+      "batch_order_sha256": "d68add38a56cb1df119effc6122121ea6f08c328f18a86295e7b832c943a6a9c",
+      "resumed_from": "checkpoints/history_board_tracking_v2/epoch-5.pt",
+      "optimizer_restarted": false,
+      "legality_weight": 1.0,
+      "validation_metrics": {
+        "positions": 67662,
+        "validation_loss": 3.682527114594389,
+        "legal": 58080,
+        "correct": 15446,
+        "buckets": {
+          "opening (plies 1\u201320)": [
+            14136,
+            14187
+          ],
+          "later (ply 21+)": [
+            43944,
+            53475
+          ]
+        }
+      },
+      "validation_loss": 3.682527114594389,
+      "training_joint_loss": 3.902458600400335,
+      "training_gm_loss": 3.282503197266545,
+      "training_legality_penalty": 0.44836500920955735,
+      "board_weight": 1.0,
+      "training_board_loss": 0.1715903915071446,
+      "board_validation": {
+        "positions": 67662,
+        "squares_correct": 3582086,
+        "occupied_correct": 1025563,
+        "occupied_total": 1510395,
+        "exact_boards": 5304,
+        "turn_correct": 67661,
+        "castling_exact": 65854,
+        "ep_correct": 67524,
+        "ep_present_correct": 4072,
+        "ep_present_total": 4149,
+        "board_loss": 0.1660801562927997,
+        "square_accuracy": 0.8272012909757324,
+        "occupied_square_accuracy": 0.6790031746662297,
+        "exact_board_accuracy": 0.07838964263545269,
+        "turn_accuracy": 0.9999852206556117,
+        "castling_exact_accuracy": 0.9732789453459845,
+        "en_passant_accuracy": 0.997960450474417,
+        "en_passant_present_accuracy": 0.9814413111593155
+      }
+    }
+  ],
+  "board_baseline": {
+    "positions": 67662,
+    "squares_correct": 3566491,
+    "occupied_correct": 1017860,
+    "occupied_total": 1510395,
+    "exact_boards": 5237,
+    "turn_correct": 67659,
+    "castling_exact": 65514,
+    "ep_correct": 67534,
+    "ep_present_correct": 4085,
+    "ep_present_total": 4149,
+    "board_loss": 0.1697358340743997,
+    "square_accuracy": 0.8235999804173687,
+    "occupied_square_accuracy": 0.6739031842663674,
+    "exact_board_accuracy": 0.07739942656143774,
+    "turn_accuracy": 0.9999556619668352,
+    "castling_exact_accuracy": 0.9682539682539683,
+    "en_passant_accuracy": 0.9981082439182998,
+    "en_passant_present_accuracy": 0.9845745962882623
+  },
+  "stopped_reason": "Finished requested epoch budget; assess metrics before further training"
+}

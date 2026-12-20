@@ -1,0 +1,54 @@
+{
+  "validation": {
+    "positions": 67662,
+    "validation_loss": 3.682527114594389,
+    "legal": 58080,
+    "correct": 15446,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        14136,
+        14187
+      ],
+      "later (ply 21+)": [
+        43944,
+        53475
+      ]
+    }
+  },
+  "new_validation": {
+    "positions": 42506,
+    "validation_loss": 3.6656772572422223,
+    "legal": 36429,
+    "correct": 9074,
+    "buckets": {
+      "opening (plies 1\u201320)": [
+        10010,
+        10096
+      ],
+      "later (ply 21+)": [
+        26419,
+        32410
+      ]
+    }
+  },
+  "board_tracking_original_holdout": {
+    "positions": 67662,
+    "squares_correct": 3582086,
+    "occupied_correct": 1025563,
+    "occupied_total": 1510395,
+    "exact_boards": 5304,
+    "turn_correct": 67661,
+    "castling_exact": 65854,
+    "ep_correct": 67524,
+    "ep_present_correct": 4072,
+    "ep_present_total": 4149,
+    "board_loss": 0.1660801562927997,
+    "square_accuracy": 0.8272012909757324,
+    "occupied_square_accuracy": 0.6790031746662297,
+    "exact_board_accuracy": 0.07838964263545269,
+    "turn_accuracy": 0.9999852206556117,
+    "castling_exact_accuracy": 0.9732789453459845,
+    "en_passant_accuracy": 0.997960450474417,
+    "en_passant_present_accuracy": 0.9814413111593155
+  }
+}

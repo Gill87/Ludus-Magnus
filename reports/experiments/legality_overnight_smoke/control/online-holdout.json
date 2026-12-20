@@ -1,0 +1,163 @@
+{
+  "positions": 90,
+  "legal": 86,
+  "correct": 25,
+  "illegal": 4,
+  "illegal_with_legal_mass_above_90pct": 0,
+  "illegal_with_logit_gap_below_0_5": 3,
+  "raw_legality": 0.9555555555555556,
+  "exact_move_accuracy": 0.2777777777777778,
+  "mean_legal_probability_mass": 0.8240113563007778,
+  "mean_legal_mass_on_illegal_top_predictions": 0.43840259313583374,
+  "mean_illegal_over_best_legal_logit_gap": 0.7669901847839355,
+  "error_categories": {
+    "empty_source_square": 1,
+    "invalid_promotion": 1,
+    "friendly_destination": 1,
+    "invalid_piece_geometry": 1
+  },
+  "by_ply": {
+    "001-020": {
+      "positions": 20,
+      "illegal": 0
+    },
+    "021-040": {
+      "positions": 20,
+      "illegal": 1,
+      "empty_source_square": 1
+    },
+    "041-060": {
+      "positions": 20,
+      "illegal": 1,
+      "invalid_piece_geometry": 1
+    },
+    "061-080": {
+      "positions": 17,
+      "illegal": 0
+    },
+    "081-100": {
+      "positions": 10,
+      "illegal": 1,
+      "invalid_promotion": 1
+    },
+    "101-150": {
+      "positions": 3,
+      "illegal": 1,
+      "friendly_destination": 1
+    }
+  },
+  "by_check_status": {
+    "not_in_check": {
+      "positions": 88,
+      "illegal": 4
+    },
+    "in_check": {
+      "positions": 2,
+      "illegal": 0
+    }
+  },
+  "examples": {
+    "empty_source_square": [
+      {
+        "game_index": 17,
+        "ply": 33,
+        "fen": "r7/1p3ppp/p1nkb3/2p5/8/2N3P1/PPP2PP1/2K2B1R w - - 0 17",
+        "prediction": "c4d6",
+        "recorded_move": "c3e4",
+        "in_check": false,
+        "legal_probability_mass": 0.307014137506485,
+        "illegal_over_best_legal_logit_gap": 2.4433088302612305,
+        "recent_history": [
+          "f4g3",
+          "f6h5",
+          "e5c4",
+          "h5g3",
+          "h2g3",
+          "b8c6",
+          "c4d6",
+          "d8d6",
+          "d1d6",
+          "e7d6"
+        ]
+      }
+    ],
+    "invalid_promotion": [
+      {
+        "game_index": 49,
+        "ply": 97,
+        "fen": "8/K7/P2n4/k5p1/6P1/2P2B2/6P1/8 w - - 1 49",
+        "prediction": "a7a8q",
+        "recorded_move": "f3e2",
+        "in_check": false,
+        "legal_probability_mass": 0.35696348547935486,
+        "illegal_over_best_legal_logit_gap": 0.37763023376464844,
+        "recent_history": [
+          "b5a5",
+          "d6c5",
+          "a5a6",
+          "g7e8",
+          "a4a5",
+          "e8d6",
+          "a6a7",
+          "c5b5",
+          "a5a6",
+          "b5a5"
+        ]
+      }
+    ],
+    "friendly_destination": [
+      {
+        "game_index": 53,
+        "ply": 105,
+        "fen": "Q7/1K6/8/1k4p1/6P1/8/4n1P1/8 w - - 1 53",
+        "prediction": "b7a8",
+        "recorded_move": "a8e8",
+        "in_check": false,
+        "legal_probability_mass": 0.5504247546195984,
+        "illegal_over_best_legal_logit_gap": 0.06619071960449219,
+        "recent_history": [
+          "a5a6",
+          "b5a5",
+          "f3e2",
+          "d6e4",
+          "a7b7",
+          "e4c3",
+          "a6a7",
+          "c3e2",
+          "a7a8q",
+          "a5b5"
+        ]
+      }
+    ],
+    "invalid_piece_geometry": [
+      {
+        "game_index": 81,
+        "ply": 55,
+        "fen": "2r5/pp3p1k/b2Bpbp1/6q1/4P2p/7Q/PP1R1PB1/3R2K1 w - - 4 28",
+        "prediction": "d6d7",
+        "recorded_move": "f2f4",
+        "in_check": false,
+        "legal_probability_mass": 0.5392079949378967,
+        "illegal_over_best_legal_logit_gap": 0.1808309555053711,
+        "recent_history": [
+          "c3d5",
+          "e7e6",
+          "d5e7",
+          "g8h7",
+          "e7c8",
+          "f8c8",
+          "b3h3",
+          "g4g5",
+          "a3d6",
+          "g7f6"
+        ]
+      }
+    ]
+  },
+  "category_note": "Exclusive structural-first diagnostics; one prediction may violate multiple rules. Ply is half-move number.",
+  "checkpoint": "checkpoints/legality_overnight_smoke/control/epoch-2.pt",
+  "data": "data/prepared_legality_overnight_smoke/new_validation.jsonl",
+  "games": 2,
+  "validation_sha256": "c2fec8f84f66de04ef3b398c735bf32455a943b754afbd24dcd50e23c7c776f1",
+  "scope": "original winner-target benchmark; no filtering"
+}

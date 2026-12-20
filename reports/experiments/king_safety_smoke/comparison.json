@@ -1,0 +1,88 @@
+{
+  "plan": {
+    "checkpoint": "checkpoints/legality_overnight_v1/combined/epoch-2.pt",
+    "checkpoint_sha256": "f9360e877adaa884be2414f5ddb3b1433e08a1a73d5df89800596fc654678f44",
+    "epochs_per_arm": 1,
+    "batch_size": 4,
+    "ranking_weight": 0.25,
+    "ranking_margin": 0.5,
+    "gm_weight": 0.25,
+    "legality_weight": 1.0,
+    "board_weight": 1.0,
+    "exercise_fraction": 0.1,
+    "arms": [
+      "control",
+      "king_safety"
+    ],
+    "focus": "king_safety",
+    "comparison": "same initial tensors/AdamW, LR, game count, batch order and optimizer updates",
+    "limitation": "single seed; curriculum changes token counts and target distribution; not equal FLOPs",
+    "evaluation": "unfiltered original benchmark, check status, history length, and new online holdout"
+  },
+  "controls_verified": true,
+  "exercises_audited": 1,
+  "arms": {
+    "control": {
+      "raw_legality": 1.0,
+      "in_check_legality": null,
+      "gm_exact": 0.328125,
+      "whole_board": 0.28125,
+      "online_legality": 0.9888888888888889,
+      "by_ply": {
+        "001-020": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "021-040": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "041-060": {
+          "positions": 12,
+          "illegal": 0
+        },
+        "061-080": {
+          "positions": 10,
+          "illegal": 0
+        },
+        "081-100": {
+          "positions": 2,
+          "illegal": 0
+        }
+      },
+      "errors": {},
+      "checkpoint": "checkpoints/king_safety_smoke/control/epoch-1.pt"
+    },
+    "king_safety": {
+      "raw_legality": 1.0,
+      "in_check_legality": null,
+      "gm_exact": 0.328125,
+      "whole_board": 0.28125,
+      "online_legality": 0.9888888888888889,
+      "by_ply": {
+        "001-020": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "021-040": {
+          "positions": 20,
+          "illegal": 0
+        },
+        "041-060": {
+          "positions": 12,
+          "illegal": 0
+        },
+        "061-080": {
+          "positions": 10,
+          "illegal": 0
+        },
+        "081-100": {
+          "positions": 2,
+          "illegal": 0
+        }
+      },
+      "errors": {},
+      "checkpoint": "checkpoints/king_safety_smoke/king_safety/epoch-1.pt"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/Users/gurigill/chess-llm/.venv/bin/python",
+    "-u",
+    "/Users/gurigill/new-worktree/train_joint.py",
+    "--resume",
+    "checkpoints/attention_heads_comparison_v1/heads-1/epoch-5.pt",
+    "--data",
+    "data/prepared_gm_im_1m",
+    "--epochs",
+    "1",
+    "--output",
+    "checkpoints/gm_im_100k_joint/joint",
+    "--legality-weight",
+    "1.0",
+    "--board-weight",
+    "0"
+  ],
+  "checkpoint": "checkpoints/gm_im_100k_joint/joint/epoch-1.pt",
+  "legality_weight": 1.0,
+  "board_weight": 0,
+  "imitation_targets": "winning GM/IM moves only",
+  "legality_scope": "winner-target positions only"
+}

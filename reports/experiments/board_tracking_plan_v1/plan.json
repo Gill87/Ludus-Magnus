@@ -1,0 +1,22 @@
+{
+  "resume": "checkpoints/gm_im_100k_joint/both_sides_legality_v1/epoch-2.pt",
+  "data": "data/prepared_gm_im_1m",
+  "input": "move history only",
+  "board_targets": "both players before recorded moves",
+  "changed_square_weight": 2.0,
+  "stages": [
+    {
+      "name": "readouts_only",
+      "epochs": 1,
+      "freeze_transformer_and_move_head": true
+    },
+    {
+      "name": "joint",
+      "epochs": 2,
+      "gm_weight": 0.25,
+      "legality_weight": 1.0,
+      "board_weight": 1.0
+    }
+  ],
+  "primary_evaluation": "unchanged original winner-position benchmark and board accuracy by ply"
+}

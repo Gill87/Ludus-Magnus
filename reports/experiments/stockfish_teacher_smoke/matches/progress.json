@@ -1,0 +1,76 @@
+{
+  "plan": {
+    "checkpoint": "checkpoints/stockfish_teacher_smoke/training/epoch-1.pt",
+    "checkpoint_sha256": "e9a4826575148dd9ad681be98b39243401cbdc3d640c686589c1c725337fe28d",
+    "engine": {
+      "name": "Stockfish 19",
+      "author": "the Stockfish developers (see AUTHORS file)"
+    },
+    "engine_path": "/opt/homebrew/bin/stockfish",
+    "configured_elo_levels": [
+      1320
+    ],
+    "games_per_mode": 2,
+    "engine_seconds_per_move": 0.1,
+    "model_policy": "deterministic argmax; no search",
+    "device": "mps",
+    "max_plies": 400,
+    "draw_claims": "claim threefold/50-move draw whenever available",
+    "cap_note": "Games reaching the ply limit are adjudicated draws; inspect this count because it can inflate estimated strength.",
+    "opening_policy": "paired colors, same opening suite in both modes; repeated across anchor levels",
+    "warning": "UCI_Elo values are configured anchors, not verified opponent ratings at this time control. No official Elo claim."
+  },
+  "finished_games": 4,
+  "modes": {
+    "raw": {
+      "games": 2,
+      "wins": 0,
+      "draws": 0,
+      "losses": 2,
+      "points": 0.0,
+      "score": 0.0,
+      "rough_performance_rating": null,
+      "rough_rating_interval": [
+        null,
+        1536.2386888310575
+      ],
+      "interval_note": "Approximate score-based uncertainty; excludes unknown Stockfish calibration error. All-zero/all-one scores use a one-sided bound.",
+      "terminations": {
+        "model_illegal_move_forfeit": 2
+      },
+      "raw_illegal_model_turns": 2,
+      "model_turns": 43,
+      "by_configured_opponent_elo": {
+        "1320": {
+          "games": 2,
+          "points": 0.0
+        }
+      }
+    },
+    "filtered": {
+      "games": 2,
+      "wins": 0,
+      "draws": 0,
+      "losses": 2,
+      "points": 0.0,
+      "score": 0.0,
+      "rough_performance_rating": null,
+      "rough_rating_interval": [
+        null,
+        1536.2386888310575
+      ],
+      "interval_note": "Approximate score-based uncertainty; excludes unknown Stockfish calibration error. All-zero/all-one scores use a one-sided bound.",
+      "terminations": {
+        "checkmate": 2
+      },
+      "raw_illegal_model_turns": 3,
+      "model_turns": 43,
+      "by_configured_opponent_elo": {
+        "1320": {
+          "games": 2,
+          "points": 0.0
+        }
+      }
+    }
+  }
+}

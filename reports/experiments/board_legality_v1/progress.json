@@ -1,0 +1,132 @@
+{
+  "parameters": 2890982,
+  "device": "mps",
+  "initialized_from": "/Users/gurigill/chess-llm/checkpoints/depth-6-round-1/epoch-4.pt",
+  "data": "data/board_legality_v1",
+  "optimizer": "fresh AdamW for new board task",
+  "evaluation": "sampled board positions; not comparable to full history-only holdout",
+  "baseline": {
+    "positions": 10466,
+    "balanced_legality_loss": 0.8098947215599652,
+    "legal_precision": 0.008078245424701168,
+    "legal_recall": 0.5247648416772904,
+    "illegal_recall": 0.48675081562664024,
+    "legality_head_top_move_legal": 0.0,
+    "gm_head_raw_legality": 0.0959296770494936,
+    "gm_head_exact_move_accuracy": 0.002388687177527231
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "phase": "legality",
+      "checkpoint": "checkpoints/board_legality_v1/epoch-1.pt",
+      "training_loss": 0.2658377722728968,
+      "metrics": {
+        "positions": 10466,
+        "balanced_legality_loss": 0.15862055161294075,
+        "legal_precision": 0.08061510436403892,
+        "legal_recall": 0.9779054542948696,
+        "illegal_recall": 0.9111656399624463,
+        "legality_head_top_move_legal": 0.53860118478884,
+        "gm_head_raw_legality": 0.036785782533919356,
+        "gm_head_exact_move_accuracy": 0.0006688324097076247
+      }
+    },
+    {
+      "epoch": 2,
+      "phase": "legality",
+      "checkpoint": "checkpoints/board_legality_v1/epoch-2.pt",
+      "training_loss": 0.12108522122132875,
+      "metrics": {
+        "positions": 10466,
+        "balanced_legality_loss": 0.08200296294317859,
+        "legal_precision": 0.16256669326703027,
+        "legal_recall": 0.990860696688833,
+        "illegal_recall": 0.9593430846410614,
+        "legality_head_top_move_legal": 0.7545385056373017,
+        "gm_head_raw_legality": 0.041754251863175995,
+        "gm_head_exact_move_accuracy": 0.0010510223581119817
+      }
+    },
+    {
+      "epoch": 3,
+      "phase": "legality",
+      "checkpoint": "checkpoints/board_legality_v1/epoch-3.pt",
+      "training_loss": 0.07309385911058283,
+      "metrics": {
+        "positions": 10466,
+        "balanced_legality_loss": 0.055000254945940207,
+        "legal_precision": 0.22188700261176833,
+        "legal_recall": 0.9952537642559349,
+        "illegal_recall": 0.9721998076573419,
+        "legality_head_top_move_legal": 0.8509459201223007,
+        "gm_head_raw_legality": 0.03869673227594114,
+        "gm_head_exact_move_accuracy": 0.0013376648194152493
+      }
+    },
+    {
+      "epoch": 4,
+      "phase": "legality",
+      "checkpoint": "checkpoints/board_legality_v1/epoch-4.pt",
+      "training_loss": 0.05197423901142692,
+      "metrics": {
+        "positions": 10466,
+        "balanced_legality_loss": 0.04066876108964064,
+        "legal_precision": 0.28370873502417293,
+        "legal_recall": 0.9969908922808347,
+        "illegal_recall": 0.9799501418555692,
+        "legality_head_top_move_legal": 0.8869673227594115,
+        "gm_head_raw_legality": 0.044907318937511945,
+        "gm_head_exact_move_accuracy": 0.0011465698452130708
+      }
+    },
+    {
+      "epoch": 5,
+      "phase": "legality",
+      "checkpoint": "checkpoints/board_legality_v1/epoch-5.pt",
+      "training_loss": 0.04005797637141608,
+      "metrics": {
+        "positions": 10466,
+        "balanced_legality_loss": 0.03175341471433127,
+        "legal_precision": 0.3292404816337818,
+        "legal_recall": 0.9981939611113025,
+        "illegal_recall": 0.9838016149007239,
+        "legality_head_top_move_legal": 0.8713930823619339,
+        "gm_head_raw_legality": 0.044811771450410855,
+        "gm_head_exact_move_accuracy": 0.0015287597936174278
+      }
+    },
+    {
+      "epoch": 6,
+      "phase": "gm_plus_legality",
+      "checkpoint": "checkpoints/board_legality_v1/epoch-6.pt",
+      "training_loss": 5.259115566938949,
+      "metrics": {
+        "positions": 10466,
+        "balanced_legality_loss": 0.11372138804991205,
+        "legal_precision": 0.11212115874752354,
+        "legal_recall": 0.9869988170301714,
+        "illegal_recall": 0.937743324326086,
+        "legality_head_top_move_legal": 0.7631377794763998,
+        "gm_head_raw_legality": 0.7897955283776037,
+        "gm_head_exact_move_accuracy": 0.08475062105866615
+      }
+    },
+    {
+      "epoch": 7,
+      "phase": "gm_plus_legality",
+      "checkpoint": "checkpoints/board_legality_v1/epoch-7.pt",
+      "training_loss": 4.546717705751422,
+      "metrics": {
+        "positions": 10466,
+        "balanced_legality_loss": 0.07816601690412502,
+        "legal_precision": 0.16401406937036578,
+        "legal_recall": 0.9925145574199773,
+        "illegal_recall": 0.9597043732225171,
+        "legality_head_top_move_legal": 0.846932925664055,
+        "gm_head_raw_legality": 0.815879992356201,
+        "gm_head_exact_move_accuracy": 0.10013376648194153
+      }
+    }
+  ]
+}

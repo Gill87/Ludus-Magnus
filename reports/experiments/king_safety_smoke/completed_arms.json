@@ -1,0 +1,40 @@
+{
+  "control": {
+    "checkpoint": "checkpoints/king_safety_smoke/control/epoch-1.pt",
+    "metrics": {
+      "positions": 64,
+      "validation_loss": 3.118809938430786,
+      "legal": 64,
+      "correct": 21,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          20,
+          20
+        ],
+        "later (ply 21+)": [
+          44,
+          44
+        ]
+      }
+    }
+  },
+  "king_safety": {
+    "checkpoint": "checkpoints/king_safety_smoke/king_safety/epoch-1.pt",
+    "metrics": {
+      "positions": 64,
+      "validation_loss": 3.11875319480896,
+      "legal": 64,
+      "correct": 21,
+      "buckets": {
+        "opening (plies 1\u201320)": [
+          20,
+          20
+        ],
+        "later (ply 21+)": [
+          44,
+          44
+        ]
+      }
+    }
+  }
+}

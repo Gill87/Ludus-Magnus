@@ -1,0 +1,1108 @@
+{
+  "positions": 42506,
+  "legal": 40373,
+  "correct": 10950,
+  "illegal": 2133,
+  "illegal_with_legal_mass_above_90pct": 0,
+  "illegal_with_logit_gap_below_0_5": 882,
+  "raw_legality": 0.949818849103656,
+  "exact_move_accuracy": 0.2576106902554933,
+  "mean_legal_probability_mass": 0.8651883989233563,
+  "mean_legal_mass_on_illegal_top_predictions": 0.37482892610401763,
+  "mean_illegal_over_best_legal_logit_gap": 0.9321928631236617,
+  "error_categories": {
+    "king_moves_into_check": 587,
+    "fails_to_escape_check": 360,
+    "invalid_piece_geometry": 290,
+    "friendly_destination": 246,
+    "empty_source_square": 165,
+    "exposes_own_king": 94,
+    "blocked_pawn_push": 91,
+    "blocked_sliding_path": 89,
+    "other_pawn_rule": 57,
+    "pawn_diagonal_to_empty_no_valid_en_passant": 50,
+    "opponent_piece": 50,
+    "castling_rule": 24,
+    "invalid_promotion": 20,
+    "missing_promotion": 10
+  },
+  "by_ply": {
+    "001-020": {
+      "positions": 10096,
+      "illegal": 11,
+      "castling_rule": 5,
+      "exposes_own_king": 2,
+      "king_moves_into_check": 2,
+      "blocked_sliding_path": 2
+    },
+    "021-040": {
+      "positions": 9763,
+      "illegal": 150,
+      "exposes_own_king": 14,
+      "pawn_diagonal_to_empty_no_valid_en_passant": 4,
+      "invalid_piece_geometry": 35,
+      "fails_to_escape_check": 17,
+      "empty_source_square": 12,
+      "blocked_sliding_path": 16,
+      "other_pawn_rule": 2,
+      "blocked_pawn_push": 2,
+      "king_moves_into_check": 15,
+      "friendly_destination": 18,
+      "castling_rule": 12,
+      "opponent_piece": 3
+    },
+    "041-060": {
+      "positions": 8382,
+      "illegal": 381,
+      "invalid_piece_geometry": 76,
+      "king_moves_into_check": 78,
+      "empty_source_square": 36,
+      "pawn_diagonal_to_empty_no_valid_en_passant": 8,
+      "fails_to_escape_check": 56,
+      "blocked_sliding_path": 31,
+      "exposes_own_king": 19,
+      "castling_rule": 3,
+      "other_pawn_rule": 10,
+      "blocked_pawn_push": 8,
+      "friendly_destination": 42,
+      "opponent_piece": 13,
+      "missing_promotion": 1
+    },
+    "061-080": {
+      "positions": 6176,
+      "illegal": 557,
+      "empty_source_square": 42,
+      "king_moves_into_check": 136,
+      "exposes_own_king": 22,
+      "friendly_destination": 65,
+      "pawn_diagonal_to_empty_no_valid_en_passant": 16,
+      "invalid_piece_geometry": 86,
+      "opponent_piece": 16,
+      "fails_to_escape_check": 98,
+      "blocked_sliding_path": 25,
+      "blocked_pawn_push": 28,
+      "other_pawn_rule": 21,
+      "missing_promotion": 2
+    },
+    "081-100": {
+      "positions": 3906,
+      "illegal": 495,
+      "king_moves_into_check": 160,
+      "invalid_promotion": 4,
+      "empty_source_square": 39,
+      "fails_to_escape_check": 90,
+      "exposes_own_king": 21,
+      "blocked_pawn_push": 29,
+      "other_pawn_rule": 11,
+      "pawn_diagonal_to_empty_no_valid_en_passant": 15,
+      "invalid_piece_geometry": 53,
+      "blocked_sliding_path": 12,
+      "friendly_destination": 50,
+      "opponent_piece": 9,
+      "missing_promotion": 2
+    },
+    "101-150": {
+      "positions": 3735,
+      "illegal": 477,
+      "other_pawn_rule": 9,
+      "king_moves_into_check": 178,
+      "fails_to_escape_check": 88,
+      "friendly_destination": 66,
+      "blocked_pawn_push": 23,
+      "invalid_piece_geometry": 36,
+      "pawn_diagonal_to_empty_no_valid_en_passant": 7,
+      "exposes_own_king": 15,
+      "empty_source_square": 21,
+      "opponent_piece": 8,
+      "invalid_promotion": 15,
+      "blocked_sliding_path": 3,
+      "missing_promotion": 4,
+      "castling_rule": 4
+    },
+    "151+": {
+      "positions": 448,
+      "illegal": 62,
+      "friendly_destination": 5,
+      "fails_to_escape_check": 11,
+      "invalid_piece_geometry": 4,
+      "king_moves_into_check": 18,
+      "other_pawn_rule": 4,
+      "missing_promotion": 1,
+      "empty_source_square": 15,
+      "blocked_pawn_push": 1,
+      "invalid_promotion": 1,
+      "opponent_piece": 1,
+      "exposes_own_king": 1
+    }
+  },
+  "by_check_status": {
+    "not_in_check": {
+      "positions": 40641,
+      "illegal": 1542
+    },
+    "in_check": {
+      "positions": 1865,
+      "illegal": 591
+    }
+  },
+  "examples": {
+    "invalid_piece_geometry": [
+      {
+        "game_index": 29,
+        "ply": 57,
+        "fen": "8/1p3pp1/pn4k1/8/P1B5/2P3P1/1P3PP1/2K5 w - - 1 29",
+        "prediction": "c4d4",
+        "recorded_move": "c4b3",
+        "in_check": false,
+        "legal_probability_mass": 0.39276397228240967,
+        "illegal_over_best_legal_logit_gap": 0.5706682205200195,
+        "recent_history": [
+          "c4b3",
+          "c8c7",
+          "h4f4",
+          "f6g6",
+          "a2a4",
+          "b6c8",
+          "f4c4",
+          "c7c4",
+          "b3c4",
+          "c8b6"
+        ]
+      },
+      {
+        "game_index": 319,
+        "ply": 159,
+        "fen": "5K2/4q1R1/8/7b/7k/8/8/8 w - - 0 80",
+        "prediction": "g7h8",
+        "recorded_move": "f8e7",
+        "in_check": true,
+        "legal_probability_mass": 0.053119298070669174,
+        "illegal_over_best_legal_logit_gap": 2.2401018142700195,
+        "recent_history": [
+          "f7g7",
+          "g3h4",
+          "g7f7",
+          "e1e6",
+          "e7e8q",
+          "e6h6",
+          "f7g7",
+          "h6d6",
+          "e8e7",
+          "d6e7"
+        ]
+      },
+      {
+        "game_index": 471,
+        "ply": 28,
+        "fen": "5rk1/p1b2ppp/2Q1pq2/8/3r4/2NP4/PPP2PPP/R1B1K2R b KQ - 0 14",
+        "prediction": "c7c6",
+        "recorded_move": "c7b6",
+        "in_check": false,
+        "legal_probability_mass": 0.4304286539554596,
+        "illegal_over_best_legal_logit_gap": 0.9473762512207031,
+        "recent_history": [
+          "b7c6",
+          "g3e4",
+          "d6c7",
+          "e4f6",
+          "d8f6",
+          "b1c3",
+          "a8d8",
+          "d2d3",
+          "d8d4",
+          "a4c6"
+        ]
+      }
+    ],
+    "king_moves_into_check": [
+      {
+        "game_index": 46,
+        "ply": 91,
+        "fen": "4n3/8/K7/2k3p1/P5P1/2P2B2/6P1/8 w - - 3 46",
+        "prediction": "a6b5",
+        "recorded_move": "a4a5",
+        "in_check": false,
+        "legal_probability_mass": 0.4896700084209442,
+        "illegal_over_best_legal_logit_gap": 0.0019750595092773438,
+        "recent_history": [
+          "c4b5",
+          "g7g5",
+          "f4g5",
+          "f6g5",
+          "g3g4",
+          "f5g7",
+          "b5a5",
+          "d6c5",
+          "a5a6",
+          "g7e8"
+        ]
+      },
+      {
+        "game_index": 509,
+        "ply": 43,
+        "fen": "r4rk1/ppp3bp/8/2N2p2/4p3/1P1qP3/PnKPQP1P/2R3R1 w - - 2 22",
+        "prediction": "c2b2",
+        "recorded_move": "e2d3",
+        "in_check": true,
+        "legal_probability_mass": 0.15226897597312927,
+        "illegal_over_best_legal_logit_gap": 0.2403879165649414,
+        "recent_history": [
+          "e1d1",
+          "d3b2",
+          "d1c2",
+          "f7f5",
+          "g4f5",
+          "g6f5",
+          "e4c5",
+          "e5e4",
+          "h1g1",
+          "d8d3"
+        ]
+      },
+      {
+        "game_index": 510,
+        "ply": 45,
+        "fen": "r4rk1/ppp3bp/8/2N2p2/8/1P1pP3/PnKP1P1P/2R3R1 w - - 0 23",
+        "prediction": "c2d3",
+        "recorded_move": "c2b1",
+        "in_check": true,
+        "legal_probability_mass": 0.050204694271087646,
+        "illegal_over_best_legal_logit_gap": 2.8107242584228516,
+        "recent_history": [
+          "d1c2",
+          "f7f5",
+          "g4f5",
+          "g6f5",
+          "e4c5",
+          "e5e4",
+          "h1g1",
+          "d8d3",
+          "e2d3",
+          "e4d3"
+        ]
+      }
+    ],
+    "invalid_promotion": [
+      {
+        "game_index": 49,
+        "ply": 97,
+        "fen": "8/K7/P2n4/k5p1/6P1/2P2B2/6P1/8 w - - 1 49",
+        "prediction": "a7a8q",
+        "recorded_move": "f3e2",
+        "in_check": false,
+        "legal_probability_mass": 0.3118622899055481,
+        "illegal_over_best_legal_logit_gap": 0.8563504219055176,
+        "recent_history": [
+          "b5a5",
+          "d6c5",
+          "a5a6",
+          "g7e8",
+          "a4a5",
+          "e8d6",
+          "a6a7",
+          "c5b5",
+          "a5a6",
+          "b5a5"
+        ]
+      },
+      {
+        "game_index": 8417,
+        "ply": 129,
+        "fen": "3R4/r4PK1/8/8/8/3pk1P1/8/8 w - - 7 65",
+        "prediction": "g7g8q",
+        "recorded_move": "g3g4",
+        "in_check": false,
+        "legal_probability_mass": 0.2751692235469818,
+        "illegal_over_best_legal_logit_gap": 2.426560401916504,
+        "recent_history": [
+          "f5f6",
+          "a3a5",
+          "f6f7",
+          "a5a4",
+          "g4g5",
+          "a4a5",
+          "g5g6",
+          "a5a6",
+          "g6g7",
+          "a6a7"
+        ]
+      },
+      {
+        "game_index": 9203,
+        "ply": 145,
+        "fen": "8/5QK1/5P2/8/8/2r5/1k6/8 w - - 7 73",
+        "prediction": "g7g8q",
+        "recorded_move": "g7f8",
+        "in_check": false,
+        "legal_probability_mass": 0.5843098163604736,
+        "illegal_over_best_legal_logit_gap": 0.7306814193725586,
+        "recent_history": [
+          "g6f7",
+          "g3d3",
+          "g7g8q",
+          "d3d7",
+          "f7g6",
+          "d7d3",
+          "g8f7",
+          "d3c3",
+          "g6g7",
+          "c2b2"
+        ]
+      }
+    ],
+    "exposes_own_king": [
+      {
+        "game_index": 250,
+        "ply": 21,
+        "fen": "r1bqr1k1/p1p2ppp/2P5/3n4/1b6/2NBB3/PPP2PPP/R2QK2R w KQ - 3 11",
+        "prediction": "e3d2",
+        "recorded_move": "e1g1",
+        "in_check": false,
+        "legal_probability_mass": 0.45506832003593445,
+        "illegal_over_best_legal_logit_gap": 0.5431556701660156,
+        "recent_history": [
+          "d4c6",
+          "b7c6",
+          "f1d3",
+          "d7d5",
+          "e4d5",
+          "e8g8",
+          "d5c6",
+          "f8e8",
+          "c1e3",
+          "f6d5"
+        ]
+      },
+      {
+        "game_index": 535,
+        "ply": 95,
+        "fen": "8/8/3k2p1/1KN4r/P7/1P6/8/8 w - - 11 48",
+        "prediction": "c5e4",
+        "recorded_move": "b3b4",
+        "in_check": false,
+        "legal_probability_mass": 0.34223976731300354,
+        "illegal_over_best_legal_logit_gap": 0.3456277847290039,
+        "recent_history": [
+          "d2c3",
+          "f7e6",
+          "e1d3",
+          "h2h3",
+          "c3c4",
+          "e6d6",
+          "d3c5",
+          "h3h4",
+          "c4b5",
+          "h4h5"
+        ]
+      },
+      {
+        "game_index": 588,
+        "ply": 61,
+        "fen": "2Qbk3/pp3p2/1q2p3/6p1/4n2P/P5B1/1P3PP1/3R2K1 w - - 1 31",
+        "prediction": "f2f3",
+        "recorded_move": "h4h5",
+        "in_check": false,
+        "legal_probability_mass": 0.6418550610542297,
+        "illegal_over_best_legal_logit_gap": 0.47931671142578125,
+        "recent_history": [
+          "a2a3",
+          "b4b6",
+          "d3c4",
+          "f8e7",
+          "c7c8",
+          "a8c8",
+          "c4c8",
+          "e7d8",
+          "h2h4",
+          "f6e4"
+        ]
+      }
+    ],
+    "empty_source_square": [
+      {
+        "game_index": 289,
+        "ply": 99,
+        "fen": "8/5pk1/4b1p1/1R5p/4PK2/6P1/8/8 w - - 6 50",
+        "prediction": "h3h4",
+        "recorded_move": "e4e5",
+        "in_check": false,
+        "legal_probability_mass": 0.6480339765548706,
+        "illegal_over_best_legal_logit_gap": 0.1355724334716797,
+        "recent_history": [
+          "g1f2",
+          "f4e5",
+          "g2g3",
+          "e6h3",
+          "f2e3",
+          "h3e6",
+          "b4b5",
+          "e5f6",
+          "e3f4",
+          "f6g7"
+        ]
+      },
+      {
+        "game_index": 411,
+        "ply": 66,
+        "fen": "2k5/pp2N3/2p5/8/2pPP1p1/8/PP5P/4n2K b - - 0 33",
+        "prediction": "g8f8",
+        "recorded_move": "c8d7",
+        "in_check": true,
+        "legal_probability_mass": 0.3278753161430359,
+        "illegal_over_best_legal_logit_gap": 0.3653678894042969,
+        "recent_history": [
+          "b6d5",
+          "e3e4",
+          "d5f4",
+          "e2f2",
+          "f4d3",
+          "f2f5",
+          "f8f5",
+          "g3f5",
+          "d3e1",
+          "f5e7"
+        ]
+      },
+      {
+        "game_index": 619,
+        "ply": 52,
+        "fen": "3r2kr/ppp2p2/5p2/6Pp/2n4P/2B1q2Q/PPP5/1K3R1R b - - 0 26",
+        "prediction": "d3f4",
+        "recorded_move": "e3h3",
+        "in_check": false,
+        "legal_probability_mass": 0.4005900025367737,
+        "illegal_over_best_legal_logit_gap": 0.514369010925293,
+        "recent_history": [
+          "d6c4",
+          "d2h2",
+          "e4e3",
+          "c1b1",
+          "f5g4",
+          "d1f1",
+          "a8d8",
+          "g1h3",
+          "g4h3",
+          "h2h3"
+        ]
+      }
+    ],
+    "friendly_destination": [
+      {
+        "game_index": 316,
+        "ply": 153,
+        "fen": "5K2/4PR2/4q3/7b/7k/8/8/8 w - - 9 77",
+        "prediction": "f7f8",
+        "recorded_move": "e7e8q",
+        "in_check": false,
+        "legal_probability_mass": 0.18784642219543457,
+        "illegal_over_best_legal_logit_gap": 1.0454740524291992,
+        "recent_history": [
+          "e6e7",
+          "g1e1",
+          "f6g7",
+          "f4g3",
+          "g7f8",
+          "g4h5",
+          "f7g7",
+          "g3h4",
+          "g7f7",
+          "e1e6"
+        ]
+      },
+      {
+        "game_index": 760,
+        "ply": 73,
+        "fen": "Q7/4k1p1/3q1pPp/2p1b3/p1P1P3/6P1/P6P/3B2K1 w - - 3 37",
+        "prediction": "a8e4",
+        "recorded_move": "a8a7",
+        "in_check": false,
+        "legal_probability_mass": 0.6107866168022156,
+        "illegal_over_best_legal_logit_gap": 0.2533712387084961,
+        "recent_history": [
+          "g2f3",
+          "c7e7",
+          "e6c6",
+          "d4d1",
+          "f1d1",
+          "d8d1",
+          "f3d1",
+          "e7d6",
+          "c6a8",
+          "f8e7"
+        ]
+      },
+      {
+        "game_index": 1506,
+        "ply": 134,
+        "fen": "3Q4/8/8/3k2p1/3Pp1Pp/4K2P/8/q7 b - - 1 67",
+        "prediction": "d5e4",
+        "recorded_move": "d5c4",
+        "in_check": true,
+        "legal_probability_mass": 0.40620627999305725,
+        "illegal_over_best_legal_logit_gap": 0.4280519485473633,
+        "recent_history": [
+          "b6b5",
+          "a4b5",
+          "a5a4",
+          "b5b6",
+          "a4a3",
+          "b6b7",
+          "a3a2",
+          "b7b8q",
+          "a2a1q",
+          "b8d8"
+        ]
+      }
+    ],
+    "fails_to_escape_check": [
+      {
+        "game_index": 317,
+        "ply": 155,
+        "fen": "4QK2/5R2/7q/7b/7k/8/8/8 w - - 1 78",
+        "prediction": "e8d8",
+        "recorded_move": "f7g7",
+        "in_check": true,
+        "legal_probability_mass": 0.04997554421424866,
+        "illegal_over_best_legal_logit_gap": 2.0891380310058594,
+        "recent_history": [
+          "f6g7",
+          "f4g3",
+          "g7f8",
+          "g4h5",
+          "f7g7",
+          "g3h4",
+          "g7f7",
+          "e1e6",
+          "e7e8q",
+          "e6h6"
+        ]
+      },
+      {
+        "game_index": 318,
+        "ply": 157,
+        "fen": "4QK2/6R1/3q4/7b/7k/8/8/8 w - - 3 79",
+        "prediction": "e8d8",
+        "recorded_move": "e8e7",
+        "in_check": true,
+        "legal_probability_mass": 0.05748311057686806,
+        "illegal_over_best_legal_logit_gap": 1.4572973251342773,
+        "recent_history": [
+          "g7f8",
+          "g4h5",
+          "f7g7",
+          "g3h4",
+          "g7f7",
+          "e1e6",
+          "e7e8q",
+          "e6h6",
+          "f7g7",
+          "h6d6"
+        ]
+      },
+      {
+        "game_index": 505,
+        "ply": 35,
+        "fen": "r2q1rk1/ppp2pbp/6p1/4p3/4N1P1/1P2P3/Pn1PQP1P/2RK3R w - - 0 18",
+        "prediction": "c1c2",
+        "recorded_move": "d1c2",
+        "in_check": true,
+        "legal_probability_mass": 0.12457972019910812,
+        "illegal_over_best_legal_logit_gap": 0.4246044158935547,
+        "recent_history": [
+          "c4d3",
+          "d6d3",
+          "d1e2",
+          "c6b4",
+          "a1c1",
+          "d3d8",
+          "g5e4",
+          "b4d3",
+          "e1d1",
+          "d3b2"
+        ]
+      }
+    ],
+    "pawn_diagonal_to_empty_no_valid_en_passant": [
+      {
+        "game_index": 398,
+        "ply": 40,
+        "fen": "2kr2r1/pp4q1/1np2p2/3b1p1p/2pP1P1N/4P3/PP2QRBP/2R4K b - - 1 20",
+        "prediction": "f5e6",
+        "recorded_move": "g7g4",
+        "in_check": false,
+        "legal_probability_mass": 0.37112098932266235,
+        "illegal_over_best_legal_logit_gap": 0.17878437042236328,
+        "recent_history": [
+          "h8g8",
+          "d1e2",
+          "e6d5",
+          "f1f2",
+          "d7b6",
+          "g1h1",
+          "e8c8",
+          "d2f3",
+          "f7f6",
+          "f3h4"
+        ]
+      },
+      {
+        "game_index": 826,
+        "ply": 95,
+        "fen": "5r2/6p1/1p6/5P2/1R6/P1P4P/1Pk2KP1/8 w - - 1 48",
+        "prediction": "f5g6",
+        "recorded_move": "g2g4",
+        "in_check": false,
+        "legal_probability_mass": 0.29626914858818054,
+        "illegal_over_best_legal_logit_gap": 0.5528745651245117,
+        "recent_history": [
+          "f3e4",
+          "f6f5",
+          "d2d5",
+          "d8e8",
+          "d5d4",
+          "c4b3",
+          "d4b4",
+          "b3c2",
+          "e4f5",
+          "e8f8"
+        ]
+      },
+      {
+        "game_index": 1050,
+        "ply": 61,
+        "fen": "4r1k1/5p2/pn2p1pB/2p5/3n3P/P4P2/1PB2P2/3R2K1 w - - 1 31",
+        "prediction": "f3g4",
+        "recorded_move": "c2e4",
+        "in_check": false,
+        "legal_probability_mass": 0.5515887141227722,
+        "illegal_over_best_legal_logit_gap": 0.36756420135498047,
+        "recent_history": [
+          "e5f6",
+          "e7f6",
+          "d2h6",
+          "d8d1",
+          "e1d1",
+          "b7f3",
+          "e2f3",
+          "f6f3",
+          "g2f3",
+          "b5d4"
+        ]
+      }
+    ],
+    "castling_rule": [
+      {
+        "game_index": 567,
+        "ply": 19,
+        "fen": "rn2kb1r/pp2pp1p/2p1qp2/8/3P4/2PQ1N2/PP3PPP/R1B1K2R w KQkq - 3 10",
+        "prediction": "e1g1",
+        "recorded_move": "d3e2",
+        "in_check": true,
+        "legal_probability_mass": 0.3005119860172272,
+        "illegal_over_best_legal_logit_gap": 0.5222597122192383,
+        "recent_history": [
+          "e4f6",
+          "g7f6",
+          "c2c3",
+          "c8f5",
+          "f1d3",
+          "f5d3",
+          "d1d3",
+          "d8d5",
+          "g1f3",
+          "d5e6"
+        ]
+      },
+      {
+        "game_index": 2937,
+        "ply": 56,
+        "fen": "3k4/2p4p/2Pp2p1/pBr1rbR1/P6P/R1P1P3/3K4/8 b - - 2 28",
+        "prediction": "d8f8",
+        "recorded_move": "d8e7",
+        "in_check": false,
+        "legal_probability_mass": 0.426338791847229,
+        "illegal_over_best_legal_logit_gap": 0.3737621307373047,
+        "recent_history": [
+          "e5c5",
+          "c4b5",
+          "b4c3",
+          "b2c3",
+          "h8e8",
+          "a1a3",
+          "c8d8",
+          "h2h4",
+          "e8e5",
+          "g2g5"
+        ]
+      },
+      {
+        "game_index": 7061,
+        "ply": 20,
+        "fen": "r1bqk2r/pppNp1bp/6p1/3p4/3P1n2/2P2Q2/PP1N1PPP/R3KB1R b KQkq - 1 10",
+        "prediction": "e8g8",
+        "recorded_move": "f4g2",
+        "in_check": false,
+        "legal_probability_mass": 0.5555407404899597,
+        "illegal_over_best_legal_logit_gap": 1.3556299209594727,
+        "recent_history": [
+          "f6e5",
+          "f3e5",
+          "b8d7",
+          "c1f4",
+          "g8f6",
+          "b1d2",
+          "f6h5",
+          "e5d7",
+          "h5f4",
+          "d1f3"
+        ]
+      }
+    ],
+    "blocked_pawn_push": [
+      {
+        "game_index": 768,
+        "ply": 89,
+        "fen": "8/2q1k1p1/2P2pPp/3Qb3/4P3/1B4P1/P5KP/8 w - - 1 45",
+        "prediction": "c6c7",
+        "recorded_move": "d5e6",
+        "in_check": false,
+        "legal_probability_mass": 0.6638029217720032,
+        "illegal_over_best_legal_logit_gap": 0.5216083526611328,
+        "recent_history": [
+          "g1g2",
+          "d6e5",
+          "c4c5",
+          "e7f8",
+          "d1a4",
+          "c7b8",
+          "a4b3",
+          "b8c7",
+          "c5c6",
+          "f8e7"
+        ]
+      },
+      {
+        "game_index": 2198,
+        "ply": 149,
+        "fen": "3n1r2/5p2/5Ppk/R2N4/8/6P1/6K1/8 w - - 1 75",
+        "prediction": "f6f7",
+        "recorded_move": "d5e3",
+        "in_check": false,
+        "legal_probability_mass": 0.12909461557865143,
+        "illegal_over_best_legal_logit_gap": 2.033297538757324,
+        "recent_history": [
+          "a7a5",
+          "c7e6",
+          "c3d5",
+          "e7e8",
+          "f2f4",
+          "e8f8",
+          "f4f5",
+          "e6d8",
+          "f5f6",
+          "g7h6"
+        ]
+      },
+      {
+        "game_index": 2390,
+        "ply": 83,
+        "fen": "8/8/2r2kp1/pRP1pp2/3b4/6P1/P5KP/2R5 w - - 1 42",
+        "prediction": "c5c6",
+        "recorded_move": "g2f3",
+        "in_check": false,
+        "legal_probability_mass": 0.7056952714920044,
+        "illegal_over_best_legal_logit_gap": 0.17199230194091797,
+        "recent_history": [
+          "g2g3",
+          "d4c5",
+          "h1g2",
+          "e7e5",
+          "c1d1",
+          "c5d4",
+          "d1c1",
+          "f7f5",
+          "c4c5",
+          "g7f6"
+        ]
+      }
+    ],
+    "other_pawn_rule": [
+      {
+        "game_index": 823,
+        "ply": 89,
+        "fen": "4r3/6p1/1p6/3R1p2/2k1P3/P1P4P/1P3KP1/8 w - - 1 45",
+        "prediction": "e4d4",
+        "recorded_move": "d5d4",
+        "in_check": false,
+        "legal_probability_mass": 0.63297039270401,
+        "illegal_over_best_legal_logit_gap": 0.3471660614013672,
+        "recent_history": [
+          "f4e6",
+          "c5c4",
+          "e6d8",
+          "c8d8",
+          "e3e4",
+          "f5e4",
+          "f3e4",
+          "f6f5",
+          "d2d5",
+          "d8e8"
+        ]
+      },
+      {
+        "game_index": 825,
+        "ply": 93,
+        "fen": "4r3/6p1/1p6/5p2/1R2P3/P1P4P/1Pk2KP1/8 w - - 5 47",
+        "prediction": "e4d4",
+        "recorded_move": "e4f5",
+        "in_check": false,
+        "legal_probability_mass": 0.35206127166748047,
+        "illegal_over_best_legal_logit_gap": 1.1575613021850586,
+        "recent_history": [
+          "e3e4",
+          "f5e4",
+          "f3e4",
+          "f6f5",
+          "d2d5",
+          "d8e8",
+          "d5d4",
+          "c4b3",
+          "d4b4",
+          "b3c2"
+        ]
+      },
+      {
+        "game_index": 833,
+        "ply": 109,
+        "fen": "8/8/1p4P1/6K1/1R6/P1P3r1/1Pk5/8 w - - 3 55",
+        "prediction": "g6h6",
+        "recorded_move": "g5f6",
+        "in_check": true,
+        "legal_probability_mass": 0.5073241591453552,
+        "illegal_over_best_legal_logit_gap": 0.3397531509399414,
+        "recent_history": [
+          "g4g5",
+          "f8g8",
+          "f3f4",
+          "g8h8",
+          "f4f5",
+          "h8h3",
+          "g5g6",
+          "h3f3",
+          "f5g5",
+          "f3g3"
+        ]
+      }
+    ],
+    "opponent_piece": [
+      {
+        "game_index": 1627,
+        "ply": 73,
+        "fen": "6k1/r4pp1/2R5/6P1/1p3P1P/4PK2/1P6/8 w - - 0 37",
+        "prediction": "a7c8",
+        "recorded_move": "c6b6",
+        "in_check": false,
+        "legal_probability_mass": 0.4134424924850464,
+        "illegal_over_best_legal_logit_gap": 0.15006160736083984,
+        "recent_history": [
+          "e1a1",
+          "b4a4",
+          "a1c1",
+          "a4a6",
+          "d6c8",
+          "b5b4",
+          "c1c6",
+          "a6a2",
+          "c8a7",
+          "a2a7"
+        ]
+      },
+      {
+        "game_index": 1628,
+        "ply": 75,
+        "fen": "6k1/r5p1/1R6/5pP1/1p3P1P/4PK2/1P6/8 w - f6 0 38",
+        "prediction": "a7c6",
+        "recorded_move": "b6b4",
+        "in_check": false,
+        "legal_probability_mass": 0.27287817001342773,
+        "illegal_over_best_legal_logit_gap": 0.9987668991088867,
+        "recent_history": [
+          "a1c1",
+          "a4a6",
+          "d6c8",
+          "b5b4",
+          "c1c6",
+          "a6a2",
+          "c8a7",
+          "a2a7",
+          "c6b6",
+          "f7f5"
+        ]
+      },
+      {
+        "game_index": 6980,
+        "ply": 51,
+        "fen": "2R5/4qpbk/pp4p1/7p/3P1P2/1P2PQ2/P4PKP/8 w - - 1 26",
+        "prediction": "e7d5",
+        "recorded_move": "h2h3",
+        "in_check": false,
+        "legal_probability_mass": 0.4478704333305359,
+        "illegal_over_best_legal_logit_gap": 0.9612321853637695,
+        "recent_history": [
+          "c1c6",
+          "c8c6",
+          "e5c6",
+          "a7a6",
+          "f1c1",
+          "f8c8",
+          "c6e7",
+          "d6e7",
+          "c1c8",
+          "g8h7"
+        ]
+      }
+    ],
+    "blocked_sliding_path": [
+      {
+        "game_index": 1882,
+        "ply": 75,
+        "fen": "2r5/2r2pbk/6pp/2pR4/2Q5/4P1PP/5P2/2R3K1 w - - 6 38",
+        "prediction": "d5b5",
+        "recorded_move": "c1d1",
+        "in_check": false,
+        "legal_probability_mass": 0.7938644289970398,
+        "illegal_over_best_legal_logit_gap": 0.23435306549072266,
+        "recent_history": [
+          "b2c2",
+          "b8b6",
+          "c3b5",
+          "b6b5",
+          "f1d1",
+          "d8c8",
+          "c2c4",
+          "b5b7",
+          "d1d5",
+          "b7c7"
+        ]
+      },
+      {
+        "game_index": 1965,
+        "ply": 45,
+        "fen": "3r2k1/5p1p/pp3qp1/2pbr3/2P1n3/1P4P1/P3RPBP/4QRK1 w - - 0 23",
+        "prediction": "g2d5",
+        "recorded_move": "c4d5",
+        "in_check": false,
+        "legal_probability_mass": 0.5431033968925476,
+        "illegal_over_best_legal_logit_gap": 0.011988639831542969,
+        "recent_history": [
+          "b1b2",
+          "d8f6",
+          "b2e2",
+          "a8d8",
+          "d1e1",
+          "a7a6",
+          "b5c7",
+          "e8e5",
+          "c7d5",
+          "b7d5"
+        ]
+      },
+      {
+        "game_index": 1983,
+        "ply": 81,
+        "fen": "6k1/7p/6p1/2pr1p2/8/1P3qP1/P1Q2P1P/2R3K1 w - - 6 41",
+        "prediction": "c2c6",
+        "recorded_move": "c2c4",
+        "in_check": false,
+        "legal_probability_mass": 0.6462405323982239,
+        "illegal_over_best_legal_logit_gap": 0.6467018127441406,
+        "recent_history": [
+          "b6d6",
+          "e5c3",
+          "d6d2",
+          "c3f3",
+          "d2b2",
+          "g7g8",
+          "d1c1",
+          "f7d7",
+          "b2c2",
+          "d7d5"
+        ]
+      }
+    ],
+    "missing_promotion": [
+      {
+        "game_index": 11967,
+        "ply": 157,
+        "fen": "8/5PK1/3k4/8/8/8/8/8 w - - 3 79",
+        "prediction": "f7f8",
+        "recorded_move": "f7f8q",
+        "in_check": false,
+        "legal_probability_mass": 0.30945277214050293,
+        "illegal_over_best_legal_logit_gap": 0.9622488021850586,
+        "recent_history": [
+          "g4g5",
+          "e4e5",
+          "f5f6",
+          "e5e6",
+          "g5g6",
+          "e6d7",
+          "f6f7",
+          "d7e7",
+          "g6g7",
+          "e7d6"
+        ]
+      },
+      {
+        "game_index": 12464,
+        "ply": 75,
+        "fen": "1r4k1/1P6/4qp2/p3pn1p/7P/1P1R1QP1/PB3PK1/8 w - - 3 38",
+        "prediction": "b7b8",
+        "recorded_move": "f3h5",
+        "in_check": false,
+        "legal_probability_mass": 0.3072226643562317,
+        "illegal_over_best_legal_logit_gap": 1.1947531700134277,
+        "recent_history": [
+          "g1g2",
+          "d1d6",
+          "c4c5",
+          "d6b6",
+          "c5b6",
+          "f7e6",
+          "b6b7",
+          "g7f5",
+          "e3d3",
+          "d8b8"
+        ]
+      },
+      {
+        "game_index": 13479,
+        "ply": 55,
+        "fen": "2qr2k1/p1P2pp1/1pR4p/8/4P3/1Q5P/P4PP1/6K1 w - - 1 28",
+        "prediction": "c7c8",
+        "recorded_move": "c7d8q",
+        "in_check": false,
+        "legal_probability_mass": 0.4183918237686157,
+        "illegal_over_best_legal_logit_gap": 0.23487186431884766,
+        "recent_history": [
+          "d4d5",
+          "f8d8",
+          "d5d6",
+          "e4f5",
+          "c1c6",
+          "a8c8",
+          "e3e4",
+          "c8c7",
+          "d6c7",
+          "f5c8"
+        ]
+      }
+    ]
+  },
+  "category_note": "Exclusive structural-first diagnostics; one prediction may violate multiple rules. Ply is half-move number.",
+  "checkpoint": "checkpoints/king_safety_comparison_v1/control/epoch-2.pt",
+  "data": "data/prepared_gm_im_1m/new_validation.jsonl",
+  "games": 1012,
+  "validation_sha256": "554c9fae9a760f37f05d1de0bed38b616ae13b0b409323adf462e149c27c05a3",
+  "scope": "original winner-target benchmark; no filtering"
+}
