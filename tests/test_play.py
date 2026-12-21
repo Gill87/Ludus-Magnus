@@ -29,7 +29,7 @@ class PlayTests(unittest.TestCase):
                 return scores
 
         board = board_from_moves(["e2e4"])
-        result = predict(FixedModel(), ["e2e4"], board)
+        result = predict(FixedModel(), ["e2e4"], board, legal_filter=False)
         self.assertEqual(result["move"], "e2e4")
         self.assertFalse(result["legal"])
         self.assertEqual(len(result["raw"]), 5)

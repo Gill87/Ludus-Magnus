@@ -54,7 +54,7 @@
 <header><span class="logo">♞</span> Ludus Magnus <span class="tag">Local chess model</span></header>
 <main>
   <section aria-label="Chess game">
-    <div class="player"><span class="avatar bot">♞</span><span>Ludus Magnus<div class="sub">First training epoch · plays black</div></span></div>
+    <div class="player"><span class="avatar bot">♞</span><span>Ludus Magnus<div class="sub" id="model-info">Fixed checkpoint · plays black</div></span></div>
     <div id="board" class="board" aria-label="Chessboard"></div>
     <div class="player"><span class="avatar">♙</span><span>You<div class="sub">Playing white</div></span></div>
   </section>
@@ -65,7 +65,8 @@
     <div class="insights">
       <h2>Model's raw predictions</h2>
       <div id="predictions" class="muted">Play a move to see what the model predicts.</div>
-      <p class="footnote">The model plays its highest-scoring prediction with no legal-move filter. If it is illegal, the game stops. Percentages are probabilities across the whole vocabulary.</p>
+      <p class="footnote" id="policy-note">Loading playing policy…</p>
+      <div id="filter-note" class="footnote" aria-live="polite"></div>
     </div>
   </aside>
 </main>
@@ -81,6 +82,10 @@ async function request(path, history) {
   return data;
 }
 function render() {
+  document.querySelector('#model-info').textContent = `Fixed checkpoint · plays black · ${state.legal_filter ? 'legal filtering on' : 'raw predictions'}`;
+  document.querySelector('#policy-note').textContent = state.legal_filter
+    ? 'Plays the highest-scoring legal move. Raw predictions above are unfiltered; filtering is not learned legality. No live weight updates. Percentages cover the whole vocabulary.'
+    : 'Plays its highest-scoring raw prediction; an illegal move stops the game. No live weight updates. Percentages cover the whole vocabulary.';
   boardElement.replaceChildren();
   const last = moves.at(-1);
   for (let rank = 8; rank >= 1; rank--) {
@@ -147,6 +152,9 @@ async function selectSquare(square) {
           info.textContent = `${(item.probability*100).toFixed(1)}% · ${item.legal ? 'legal' : 'illegal'}`;
           row.append(label, info); display.append(row);
         }
+        document.querySelector('#filter-note').textContent = prediction.filtered
+          ? `Filter rejected ${prediction.raw_move}; played ${prediction.move} instead.`
+          : `Played ${prediction.move}${prediction.raw_legal ? ' · raw prediction was legal' : ''}.`;
         if (!prediction.legal) {
           illegalPrediction = prediction.move;
           busy = false; render(); return;
@@ -165,12 +173,14 @@ async function selectSquare(square) {
 document.querySelector('#reset').addEventListener('click', async () => {
   generation++; moves = []; selected = null; busy = false; illegalPrediction = null;
   document.querySelector('#predictions').textContent = 'Play a move to see what the model predicts.';
+  document.querySelector('#filter-note').textContent = '';
   try { await refresh(); } catch (error) { statusElement.textContent = error.message; }
 });
 document.querySelector('#undo').addEventListener('click', async () => {
   if (busy) return;
   generation++; moves.splice(Math.max(0, moves.length - (illegalPrediction ? 1 : 2))); selected = null; illegalPrediction = null;
   document.querySelector('#predictions').textContent = 'Play a move to see what the model predicts.';
+  document.querySelector('#filter-note').textContent = '';
   try { await refresh(); } catch (error) { statusElement.textContent = error.message; }
 });
 refresh().catch(error => { statusElement.textContent = `Error: ${error.message}`; });

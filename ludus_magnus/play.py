@@ -5,11 +5,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import socketserver
+import threading
 
 import chess
 import torch
 
 from ludus_magnus.model import ChessTransformer
+from ludus_magnus.legality import select_legal_move
 from ludus_magnus.tokenizer import BOS, VOCAB, encode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,7 +65,7 @@ def describe(board):
 
 
 @torch.inference_mode()
-def predict(model, moves, board):
+def predict(model, moves, board, legal_filter=True):
     if board.is_game_over():
         raise ValueError("The game is already over")
     ids = [BOS, *encode(moves)]
@@ -71,17 +73,30 @@ def predict(model, moves, board):
         raise ValueError("This game exceeds the model's context limit")
     logits = model(torch.tensor([ids], dtype=torch.long))[0, -1]
     probabilities = torch.softmax(logits, dim=-1)
-    values, indices = probabilities.topk(5)
+    indices = torch.argsort(logits, descending=True, stable=True)[:5]
+    values = probabilities[indices]
     legal = {move.uci() for move in board.legal_moves}
     raw = [
         {"move": VOCAB[i], "probability": float(p),
          "legal": VOCAB[i] in legal}
         for p, i in zip(values.tolist(), indices.tolist())
     ]
-    return {"move": raw[0]["move"], "legal": raw[0]["legal"], "raw": raw}
+    selected = raw[0]["move"]
+    if legal_filter:
+        move = select_legal_move(logits, board)
+        if move is None:
+            raise ValueError("No legal move available")
+        selected = move.uci()
+    return {
+        "move": selected, "legal": selected in legal, "raw": raw,
+        "raw_move": raw[0]["move"], "raw_legal": raw[0]["legal"],
+        "filtered": legal_filter and not raw[0]["legal"],
+    }
 
 
-def handler_for(model):
+def handler_for(model, legal_filter=True):
+    inference_lock = threading.Lock()
+
     class Handler(BaseHTTPRequestHandler):
         def send_bytes(self, status, content_type, data):
             self.send_response(status)
@@ -109,8 +124,10 @@ def handler_for(model):
                 moves = data["moves"]
                 board = board_from_moves(moves)
                 response = describe(board)
+                response["legal_filter"] = legal_filter
                 if self.path == "/api/predict":
-                    response.update(predict(model, moves, board))
+                    with inference_lock:
+                        response.update(predict(model, moves, board, legal_filter))
                 self.send_bytes(200, "application/json", json.dumps(response).encode())
             except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
                 self.send_bytes(400, "application/json", json.dumps({"error": str(error)}).encode())
@@ -118,13 +135,24 @@ def handler_for(model):
     return Handler
 
 
-def main():
+def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path, default=ROOT / "checkpoints" / "first-run.pt")
+    parser.add_argument("--checkpoint", type=Path,
+                        default=ROOT / "checkpoints" / "king_safety_comparison_v1" / "king_safety" / "epoch-2.pt")
     parser.add_argument("--port", type=int, default=8765)
-    args = parser.parse_args()
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument("--legal-filter", action="store_true", dest="legal_filter",
+                        help="play the highest-scoring legal move (default)")
+    policy.add_argument("--raw", action="store_false", dest="legal_filter",
+                        help="diagnostics only: allow illegal raw predictions, which stop the game")
+    parser.set_defaults(legal_filter=True)
+    return parser
+
+
+def main():
+    args = argument_parser().parse_args()
     model = load_model(args.checkpoint)
-    server = LocalServer(("127.0.0.1", args.port), handler_for(model))
+    server = LocalServer(("127.0.0.1", args.port), handler_for(model, args.legal_filter))
     print(f"Play at http://127.0.0.1:{args.port} (Ctrl+C to stop)", flush=True)
     try:
         server.serve_forever()

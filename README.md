@@ -497,6 +497,12 @@ Learning legality does not guarantee perfect move generation or 80% imitation.
 
 ## Play locally
 
+**Legal output is now the default for the playable bot.** Run
+`python -m ludus_magnus.play` to use the restored checkpoint, or pass
+`--checkpoint` for another local model. See [playing instructions](docs/playing.md)
+for the rules-only legality layer and the explicit `--raw` diagnostic mode.
+
+
 ### Stockfish teacher pilot (20K positions, unchanged model)
 
 ```sh
@@ -553,12 +559,13 @@ short caps must not be used to claim playing strength.
 After training a checkpoint, start the local board:
 
 ```sh
-python -m ludus_magnus.play --checkpoint checkpoints/first-run.pt
+python -m ludus_magnus.play
 ```
 
 Open http://127.0.0.1:8765. You play White by clicking a piece and then its
-destination. The model plays Black using its highest-scoring token without
-legal-move filtering, and the sidebar shows its raw predictions. If that token
-is not a legal move (including a special token), the game stops and displays it.
-Use `--port` if 8765 is in use; press Ctrl+C to stop. The checkpoint must
-exist locally, since model files aren't stored in Git.
+destination. The model plays Black using its highest-scoring **legal** move;
+the sidebar still shows raw predictions and any filter intervention. This
+rules-only layer adds no search or training. Use `--raw` to disable filtering
+for diagnostics, or `--checkpoint` to select another local checkpoint.
+Use `--port` if 8765 is in use; press Ctrl+C to stop. Weights must exist locally,
+since model files aren't stored in Git.
