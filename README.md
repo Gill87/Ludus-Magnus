@@ -2,26 +2,101 @@
 
 A learning project to build a chess-playing language model from scratch.
 
-## Current model and experiment status
+## Model summary
 
-The selected model is the **pre-Stockfish king-safety checkpoint**:
-`checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt`.
-Its weights and AdamW state remain local and unchanged.
+Ludus Magnus is a **small GPT-style chess transformer trained from scratch**
+to predict the next move. It is not a general-purpose chatbot.
 
-- SHA256: `db6b039dca9ba88cd1851a8f0e96253e203317a855e79548b328c64079c4c938`
-- History-only input, existing UCI tokenizer, six layers, one head per layer,
-  2,451,834 parameters.
-- Original benchmark raw legality: **94.39%**; exact recorded winner move:
-  **21.27%**. This is not 100% legality.
-- The 20K Stockfish-teacher, three-epoch SFT pilot is **rejected**:
-  raw legality fell to **88.40%**, without convincing move-quality or playing
-  strength gains. Do not use its final checkpoint as the selected model.
+### Architecture and size
+
+| Property | Selected model |
+| --- | --- |
+| Parameters | **2,451,834 (~2.45M)**, including auxiliary board outputs |
+| Transformer layers | **6** |
+| Attention heads | **1 per layer** |
+| Hidden width | **128** |
+| Feedforward width | **512**, with GELU activation |
+| Context | **512 tokens**, including the start token |
+| Vocabulary | **4,211 move/special tokens** |
+| Tokenization | **One individual player's UCI move per token**, e.g. `e2e4` |
+
+The model reads the complete move history and outputs a score for each token
+in the vocabulary. Learned move and position embeddings feed six causal
+transformer blocks with layer normalization and residual connections.
+Longer-than-context histories are rejected, not silently truncated.
+
+Auxiliary outputs reconstruct piece locations, side to move, castling rights,
+and en passant. **Board state is a training target, never a network input**;
+these readouts do not feed back into the move predictions.
+
+### Training data and objectives
+
+- Initially trained on decisive **GM-vs-GM games from Lichess broadcast archives**.
+- Later continued using a corpus of approximately **100,000 Lichess games won
+  by GM/IM players**, with opponents unrestricted. The historical local
+  `prepared_gm_im_1m` directory name does not mean one million games were used.
+- **Recorded-move imitation supervises only the winning player's moves.**
+  A recorded winner move is not necessarily the uniquely best move.
+- Legality and board-reconstruction supervision cover both players' turns.
+- Training-only legal continuations add exercises emphasizing checks and king
+  safety. Generated continuation moves are not treated as expert imitation.
+
+Training uses PyTorch, AdamW, and backpropagation. The existing optimizer
+state is retained across checkpoint continuation. The selected model is a
+supervised-trained history model, not a self-play RL engine.
+
+### Selected checkpoint
+
+We kept the **restored, pre-Stockfish king-safety checkpoint**:
+
+`checkpoints/king_safety_comparison_v1/king_safety/epoch-2.pt`
+
+SHA256: `db6b039dca9ba88cd1851a8f0e96253e203317a855e79548b328c64079c4c938`
+
+Its original weights and AdamW state remain local and unchanged. Subsequent
+Stockfish-teacher, model-generated-error, and puzzle-training experiments were
+saved separately; **their updates are not included in this selected model**.
+The 20K Stockfish-teacher pilot was rejected after original-benchmark raw
+legality fell to 88.40%.
+
+### How it plays
+
+```text
+Move history -> transformer -> move scores
+                                   |
+                         Python legal-move filter
+                                   |
+                        Highest-scoring legal move
+```
+
+The playable bot uses python-chess to restrict selection to legal moves.
+**No Stockfish strategy, explicit lookahead, or search is used during play.**
+This external rules layer does not change model weights or make its raw
+predictions 100% legal. Raw predictions and filter interventions remain
+visible. See [playing instructions](docs/playing.md); `--raw` disables the
+filter for diagnostics.
+
+### Measured ability
+
+| Measure | Restored model |
+| --- | --- |
+| Original benchmark raw legality | **94.39%** |
+| Exact recorded winner-move accuracy | **21.27%** |
+| Custom 100-position skills test, raw correct | **24/100** |
+| Same skills test, filtered correct | **29/100** |
+
+The original benchmark contains 67,662 winner-to-move positions from 1,419
+games. The custom skills test has 20 questions each for mate-in-one, safe
+captures of free queens/rooks, saving attacked pieces, forks/winning captures,
+and escaping check. These are separate development diagnostics, not Elo
+ratings. Exact recorded-move accuracy is not the same as move quality.
+The model remains weak in full games and **has no verified Elo rating**.
 
 See [experiment results and rollback details](reports/EXPERIMENTS.md).
-Code, tests, lightweight experiment records, and local match results are
-versioned; model weights, optimizer tensors, and prepared datasets are not.
-Commands below require those local artifacts and record historical runs,
-not an instruction to resume the rejected pilot.
+Code, tests, and published lightweight reports are versioned; weights,
+optimizer tensors, and prepared datasets stay local. Historical commands
+below require those local artifacts and do not imply that experimental
+checkpoints supersede the restored model.
 
 ## Repository layout
 
